@@ -4,7 +4,7 @@ Open-source 20 x 20 mm drone flight controller designed in KiCad 10 for micro an
 
 Most off-the-shelf 20 x 20 mm F405 flight controllers cost 35 to 60 USD and still carry legacy analog OSD hardware (`AT7456E`) that Digital HD pilots never use. I built MiniF405-HD with KiCad 10 and AI-assisted generation while driving the cost tradeoffs, checking all 4 copper layers, auditing current track widths and noise isolation, and running ERC/DRC checks. Every file here is real CAD and firmware config output, and this repo stays open about what is finished in KiCad and what still waits on physical boards.
 
-[Study guide page (`docs/index.html`)](docs/index.html) | [Hardware architecture](docs/ARCHITECTURE.md) | [Design notes and test plan](docs/STUDY_GUIDE.md)
+[Interactive study guide (GitHub Pages)](https://yaswanth-yashu.github.io/MiniF405-HD/) | [Hardware architecture](docs/ARCHITECTURE.md) | [Design notes and test plan](docs/STUDY_GUIDE.md)
 
 ![MiniF405-HD pinout and wiring diagram](media/06_pinout_diagram.png)
 
@@ -77,7 +77,6 @@ Splitting the board across 4 copper layers solved most of the congestion inside 
 
 ```text
 MiniF405-HD/
-├── .github/workflows/pages.yml  # GitHub Actions deployment for GitHub Pages
 ├── docs/
 │   ├── index.html               # Interactive GitHub Pages study guide
 │   ├── ARCHITECTURE.md          # Complete STM32 pinout, power tree, and BOM table
@@ -111,5 +110,5 @@ You do not need special setup to read the design:
 
 1. Open [docs/STUDY_GUIDE.md](docs/STUDY_GUIDE.md) or load the GitHub Pages site (`docs/index.html`) in any browser to inspect all 4 copper layers, the power tree, and the challenges solved.
 2. Open `hardware/MiniF405_HD.kicad_pro` in KiCad 10 to trace nets between the schematic and PCB.
-3. To enable the study site on your own GitHub fork, open **Settings > Pages**, pick **Deploy from a branch** (`main` and `/docs`), or use the included `.github/workflows/pages.yml` GitHub Actions workflow.
+3. To enable the study site on your own GitHub fork, open **Settings > Pages**, pick **Deploy from a branch**, and select `main` with `/docs`.
 4. For the full testing steps needed before putting this board in the air, see the bench-to-flight checklist in [docs/STUDY_GUIDE.md](docs/STUDY_GUIDE.md).
