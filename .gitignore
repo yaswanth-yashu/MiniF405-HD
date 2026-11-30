@@ -1,0 +1,22 @@
+# OS / Python
+__pycache__/
+*.pyc
+*.pyo
+.DS_Store
+Thumbs.db
+
+# KiCad lock / backup / autosave files
+hardware/*-backups/
+hardware/*.lck
+hardware/~*
+hardware/*-save.*
+hardware/fp-info-cache
+
+# Build logs, intermediate autorouter files & scratch test outputs
+logs/
+hardware/drc_test.json
+
+# Excluded animation media (keep repository static and CAD-focused)
+media/*.mp4
+media/*.gif
+scripts/generate_video.py

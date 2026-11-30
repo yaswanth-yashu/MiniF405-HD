@@ -1,0 +1,4 @@
+(sym_lib_table
+  (version 7)
+  (lib (name "MiniF405_HD")(type "KiCad")(uri "${KIPRJMOD}/MiniF405_HD.kicad_sym")(options "")(descr "Local symbols for MiniF405-HD"))
+)

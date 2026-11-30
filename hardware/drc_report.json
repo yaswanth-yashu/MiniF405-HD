@@ -1,0 +1,423 @@
+{
+    "$schema": "https://schemas.kicad.org/drc.v1.json",
+    "coordinate_units": "mm",
+    "date": "2026-11-30T11:19:07",
+    "ignored_checks": [
+        {
+            "description": "Footprint has no courtyard defined",
+            "key": "missing_courtyard"
+        },
+        {
+            "description": "Track endpoint not centered on via",
+            "key": "track_not_centered_on_via"
+        },
+        {
+            "description": "Tuning profile track geometries",
+            "key": "tuning_profile_track_geometries"
+        },
+        {
+            "description": "Footprint doesn't match symbol's footprint filters",
+            "key": "footprint_filters_mismatch"
+        },
+        {
+            "description": "Footprint component type doesn't match footprint pads",
+            "key": "footprint_type_mismatch"
+        }
+    ],
+    "included_severities": [
+        "error",
+        "warning",
+        "exclusion"
+    ],
+    "kicad_version": "10.0.8",
+    "schematic_parity": [
+        {
+            "description": "Footprint attributes don't match symbol: 'Exclude from bill of materials' settings differ",
+            "items": [
+                {
+                    "description": "Footprint JP1",
+                    "pos": {
+                        "x": 95.7,
+                        "y": 99.25
+                    },
+                    "uuid": "18db12fd-cdbc-4681-b2b4-7e54686fe988"
+                }
+            ],
+            "severity": "warning",
+            "type": "footprint_symbol_mismatch"
+        },
+        {
+            "description": "Footprint attributes don't match symbol: 'Exclude from bill of materials' settings differ",
+            "items": [
+                {
+                    "description": "Footprint TP1",
+                    "pos": {
+                        "x": 94.7,
+                        "y": 86.2
+                    },
+                    "uuid": "43cfb60e-76e3-45ff-ad05-82bc72327aa0"
+                }
+            ],
+            "severity": "warning",
+            "type": "footprint_symbol_mismatch"
+        },
+        {
+            "description": "Footprint attributes don't match symbol: 'Exclude from bill of materials' settings differ",
+            "items": [
+                {
+                    "description": "Footprint TP2",
+                    "pos": {
+                        "x": 96.82,
+                        "y": 86.2
+                    },
+                    "uuid": "5b0a0531-34bb-4fd5-b74d-6f8c7e506585"
+                }
+            ],
+            "severity": "warning",
+            "type": "footprint_symbol_mismatch"
+        },
+        {
+            "description": "Footprint attributes don't match symbol: 'Exclude from bill of materials' settings differ",
+            "items": [
+                {
+                    "description": "Footprint TP3",
+                    "pos": {
+                        "x": 98.94,
+                        "y": 86.2
+                    },
+                    "uuid": "3f5dbf81-744b-4235-928c-735eeef155c7"
+                }
+            ],
+            "severity": "warning",
+            "type": "footprint_symbol_mismatch"
+        },
+        {
+            "description": "Footprint attributes don't match symbol: 'Exclude from bill of materials' settings differ",
+            "items": [
+                {
+                    "description": "Footprint TP4",
+                    "pos": {
+                        "x": 101.06,
+                        "y": 86.2
+                    },
+                    "uuid": "ec3bed79-1f04-4a09-9e37-b77b1f2bb5cc"
+                }
+            ],
+            "severity": "warning",
+            "type": "footprint_symbol_mismatch"
+        },
+        {
+            "description": "Footprint attributes don't match symbol: 'Exclude from bill of materials' settings differ",
+            "items": [
+                {
+                    "description": "Footprint TP5",
+                    "pos": {
+                        "x": 86.5,
+                        "y": 94.7
+                    },
+                    "uuid": "725b04e5-49ab-47f6-a679-b8a819deb10b"
+                }
+            ],
+            "severity": "warning",
+            "type": "footprint_symbol_mismatch"
+        },
+        {
+            "description": "Footprint attributes don't match symbol: 'Exclude from bill of materials' settings differ",
+            "items": [
+                {
+                    "description": "Footprint TP6",
+                    "pos": {
+                        "x": 86.5,
+                        "y": 96.82
+                    },
+                    "uuid": "ae633771-193c-4842-a658-1ecba8ec5340"
+                }
+            ],
+            "severity": "warning",
+            "type": "footprint_symbol_mismatch"
+        },
+        {
+            "description": "Footprint attributes don't match symbol: 'Exclude from bill of materials' settings differ",
+            "items": [
+                {
+                    "description": "Footprint TP7",
+                    "pos": {
+                        "x": 86.5,
+                        "y": 98.94
+                    },
+                    "uuid": "215dcc9d-f4c1-4d03-a21f-17eba444998b"
+                }
+            ],
+            "severity": "warning",
+            "type": "footprint_symbol_mismatch"
+        },
+        {
+            "description": "Footprint attributes don't match symbol: 'Exclude from bill of materials' settings differ",
+            "items": [
+                {
+                    "description": "Footprint TP8",
+                    "pos": {
+                        "x": 86.5,
+                        "y": 101.06
+                    },
+                    "uuid": "fdb65df9-40ef-4449-aad9-3d0786d1263d"
+                }
+            ],
+            "severity": "warning",
+            "type": "footprint_symbol_mismatch"
+        },
+        {
+            "description": "Footprint attributes don't match symbol: 'Exclude from bill of materials' settings differ",
+            "items": [
+                {
+                    "description": "Footprint TP9",
+                    "pos": {
+                        "x": 86.5,
+                        "y": 103.18
+                    },
+                    "uuid": "575e352e-3e94-4af3-bb9b-58a26e99c4d5"
+                }
+            ],
+            "severity": "warning",
+            "type": "footprint_symbol_mismatch"
+        },
+        {
+            "description": "Footprint attributes don't match symbol: 'Exclude from bill of materials' settings differ",
+            "items": [
+                {
+                    "description": "Footprint TP10",
+                    "pos": {
+                        "x": 86.5,
+                        "y": 105.3
+                    },
+                    "uuid": "5d4f8766-7407-45fe-a80b-fbb8eb855cd1"
+                }
+            ],
+            "severity": "warning",
+            "type": "footprint_symbol_mismatch"
+        },
+        {
+            "description": "Footprint attributes don't match symbol: 'Exclude from bill of materials' settings differ",
+            "items": [
+                {
+                    "description": "Footprint TP11",
+                    "pos": {
+                        "x": 94.7,
+                        "y": 113.8
+                    },
+                    "uuid": "1e2593eb-255f-4f5f-9a29-fdc4e59104f7"
+                }
+            ],
+            "severity": "warning",
+            "type": "footprint_symbol_mismatch"
+        },
+        {
+            "description": "Footprint attributes don't match symbol: 'Exclude from bill of materials' settings differ",
+            "items": [
+                {
+                    "description": "Footprint TP12",
+                    "pos": {
+                        "x": 96.82,
+                        "y": 113.8
+                    },
+                    "uuid": "7fbb93ea-b0d3-40f9-b927-192be4699842"
+                }
+            ],
+            "severity": "warning",
+            "type": "footprint_symbol_mismatch"
+        },
+        {
+            "description": "Footprint attributes don't match symbol: 'Exclude from bill of materials' settings differ",
+            "items": [
+                {
+                    "description": "Footprint TP13",
+                    "pos": {
+                        "x": 98.94,
+                        "y": 113.8
+                    },
+                    "uuid": "fc50d297-f3d6-4fe4-9a6a-9434538518e6"
+                }
+            ],
+            "severity": "warning",
+            "type": "footprint_symbol_mismatch"
+        },
+        {
+            "description": "Footprint attributes don't match symbol: 'Exclude from bill of materials' settings differ",
+            "items": [
+                {
+                    "description": "Footprint TP14",
+                    "pos": {
+                        "x": 103.18,
+                        "y": 86.2
+                    },
+                    "uuid": "a94b2dc0-6202-4ae1-b4db-756e79e28fbd"
+                }
+            ],
+            "severity": "warning",
+            "type": "footprint_symbol_mismatch"
+        },
+        {
+            "description": "Footprint attributes don't match symbol: 'Exclude from bill of materials' settings differ",
+            "items": [
+                {
+                    "description": "Footprint TP15",
+                    "pos": {
+                        "x": 105.3,
+                        "y": 86.2
+                    },
+                    "uuid": "4a39c7f1-6c24-4cdd-80d2-976926decd53"
+                }
+            ],
+            "severity": "warning",
+            "type": "footprint_symbol_mismatch"
+        },
+        {
+            "description": "Footprint attributes don't match symbol: 'Exclude from bill of materials' settings differ",
+            "items": [
+                {
+                    "description": "Footprint TP16",
+                    "pos": {
+                        "x": 101.06,
+                        "y": 113.8
+                    },
+                    "uuid": "2519898a-1c19-4f8f-90b8-619fec92af47"
+                }
+            ],
+            "severity": "warning",
+            "type": "footprint_symbol_mismatch"
+        },
+        {
+            "description": "Footprint attributes don't match symbol: 'Exclude from bill of materials' settings differ",
+            "items": [
+                {
+                    "description": "Footprint TP17",
+                    "pos": {
+                        "x": 103.18,
+                        "y": 113.8
+                    },
+                    "uuid": "607fd40d-4542-40b8-9858-b8e2c1b034cc"
+                }
+            ],
+            "severity": "warning",
+            "type": "footprint_symbol_mismatch"
+        },
+        {
+            "description": "Footprint attributes don't match symbol: 'Exclude from bill of materials' settings differ",
+            "items": [
+                {
+                    "description": "Footprint TP18",
+                    "pos": {
+                        "x": 105.3,
+                        "y": 113.8
+                    },
+                    "uuid": "997f7e7c-c912-465c-976f-05e00c31d39c"
+                }
+            ],
+            "severity": "warning",
+            "type": "footprint_symbol_mismatch"
+        },
+        {
+            "description": "Footprint attributes don't match symbol: 'Exclude from bill of materials' settings differ",
+            "items": [
+                {
+                    "description": "Footprint TP19",
+                    "pos": {
+                        "x": 105.3,
+                        "y": 111.5
+                    },
+                    "uuid": "3db176e1-2cf0-4a3b-a34a-a1441ab719b2"
+                }
+            ],
+            "severity": "warning",
+            "type": "footprint_symbol_mismatch"
+        }
+    ],
+    "source": "MiniF405_HD.kicad_pcb",
+    "unconnected_items": [],
+    "violations": [
+        {
+            "description": "Text height out of range (board setup constraints silk text height min height 0.8000 mm; actual 0.6200 mm)",
+            "items": [
+                {
+                    "description": "PCB text 'MiniF405-HD' on B.Silkscreen",
+                    "pos": {
+                        "x": 110.6,
+                        "y": 100.0
+                    },
+                    "uuid": "a6454115-09b1-4b8e-8cda-9849b39b49ae"
+                }
+            ],
+            "severity": "warning",
+            "type": "text_height"
+        },
+        {
+            "description": "Silkscreen clearance",
+            "items": [
+                {
+                    "description": "Segment of JP1 on B.Silkscreen",
+                    "pos": {
+                        "x": 94.2,
+                        "y": 97.75
+                    },
+                    "uuid": "5a47dd69-2bd3-43f0-a2bb-7e6f7240b2cf"
+                },
+                {
+                    "description": "Segment of C24 on B.Silkscreen",
+                    "pos": {
+                        "x": 94.312164,
+                        "y": 97.72
+                    },
+                    "uuid": "9831aa3d-5d36-4d53-9c6a-e5d112966964"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "Silkscreen clearance",
+            "items": [
+                {
+                    "description": "Segment of C24 on B.Silkscreen",
+                    "pos": {
+                        "x": 94.312164,
+                        "y": 97.72
+                    },
+                    "uuid": "9831aa3d-5d36-4d53-9c6a-e5d112966964"
+                },
+                {
+                    "description": "Segment of JP1 on B.Silkscreen",
+                    "pos": {
+                        "x": 94.5,
+                        "y": 98.05
+                    },
+                    "uuid": "b39279d3-a0de-4097-9753-c8938bff1fb9"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "Silkscreen clipped by solder mask",
+            "items": [
+                {
+                    "description": "Segment of U4 on B.Silkscreen",
+                    "pos": {
+                        "x": 104.575,
+                        "y": 106.125
+                    },
+                    "uuid": "93ec2a82-069c-4c32-82a0-f39b7fceb8b8"
+                },
+                {
+                    "description": "Pad 5 [BMP_SDO] of U4 on B.Cu",
+                    "pos": {
+                        "x": 104.475,
+                        "y": 106.4
+                    },
+                    "uuid": "0af7dd3a-6a40-4a14-b3ec-308175d5cee1"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_over_copper"
+        }
+    ]
+}

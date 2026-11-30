@@ -1,0 +1,701 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MiniF405-HD Study Guide | Open-Source 20x20 mm Drone Flight Controller</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #475569;
+      --accent: #0284c7;
+      --accent-soft: #e0f2fe;
+      --ok: #15803d;
+      --ok-bg: #dcfce7;
+      --todo: #b45309;
+      --todo-bg: #fef3c7;
+      --code-bg: #0f172a;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      color: var(--text);
+      background: var(--bg);
+      line-height: 1.65;
+    }
+    header {
+      background: #0f172a;
+      color: #f8fafc;
+      padding: 2.25rem 1.25rem 1.75rem;
+      border-bottom: 3px solid var(--accent);
+    }
+    .wrap {
+      max-width: 1120px;
+      margin: 0 auto;
+    }
+    h1 {
+      margin: 0 0 0.4rem;
+      font-size: 2rem;
+      letter-spacing: -0.02em;
+    }
+    .subtitle {
+      margin: 0 0 1rem;
+      color: #cbd5e1;
+      max-width: 780px;
+    }
+    .badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+    .badge {
+      font-size: 0.82rem;
+      font-weight: 600;
+      padding: 0.28rem 0.65rem;
+      border-radius: 999px;
+      background: #1e293b;
+      color: #e2e8f0;
+      border: 1px solid #334155;
+    }
+    .badge.ok { background: #14532d; border-color: #166534; color: #bbf7d0; }
+    .badge.todo { background: #451a03; border-color: #78350f; color: #fde68a; }
+
+    nav {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(6px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-links {
+      display: flex;
+      gap: 0.25rem;
+      overflow-x: auto;
+      padding: 0.6rem 0;
+    }
+    .nav-links a {
+      text-decoration: none;
+      color: var(--muted);
+      font-weight: 600;
+      font-size: 0.9rem;
+      padding: 0.4rem 0.75rem;
+      border-radius: 6px;
+      white-space: nowrap;
+    }
+    .nav-links a:hover {
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    main {
+      padding: 1.5rem 1.25rem 4rem;
+    }
+    section {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.6rem;
+      margin-bottom: 1.5rem;
+    }
+    h2 {
+      margin-top: 0;
+      margin-bottom: 0.75rem;
+      font-size: 1.4rem;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 0.45rem;
+    }
+    h3 {
+      margin: 1.25rem 0 0.5rem;
+      font-size: 1.08rem;
+    }
+    p { margin: 0.6rem 0 0.9rem; color: var(--text); }
+    ul, ol { margin: 0.4rem 0 1rem; padding-left: 1.35rem; }
+    li { margin-bottom: 0.45rem; }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 1.1rem;
+    }
+    .card {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1rem 1.1rem;
+      background: #fcfdff;
+    }
+    .card h3 { margin-top: 0; }
+    .tag {
+      display: inline-block;
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 0.18rem 0.55rem;
+      border-radius: 6px;
+      margin-bottom: 0.5rem;
+    }
+    .tag.done { background: var(--ok-bg); color: var(--ok); }
+    .tag.pending { background: var(--todo-bg); color: var(--todo); }
+
+    figure {
+      margin: 0.85rem 0 0;
+    }
+    img.zoomable {
+      width: 100%;
+      height: auto;
+      display: block;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #0b1120;
+      cursor: zoom-in;
+    }
+    figcaption {
+      font-size: 0.86rem;
+      color: var(--muted);
+      margin-top: 0.45rem;
+    }
+
+    .layer-tabs, .filter-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+      margin: 0.75rem 0 1rem;
+    }
+    .tab-btn {
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      padding: 0.42rem 0.85rem;
+      border-radius: 7px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .tab-btn.active {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+    }
+    .layer-stage {
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(260px, 1fr);
+      gap: 1.2rem;
+      align-items: start;
+    }
+    @media (max-width: 820px) {
+      .layer-stage { grid-template-columns: 1fr; }
+    }
+
+    .search-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 0.65rem;
+    }
+    input[type="search"] {
+      padding: 0.48rem 0.75rem;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      font-size: 0.92rem;
+      min-width: 240px;
+    }
+    .table-wrap { overflow-x: auto; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+    }
+    th, td {
+      text-align: left;
+      padding: 0.55rem 0.65rem;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+    th {
+      background: #f1f5f9;
+      font-weight: 700;
+      color: #1e293b;
+    }
+    code {
+      background: #f1f5f9;
+      padding: 0.12rem 0.35rem;
+      border-radius: 4px;
+      font-size: 0.86em;
+    }
+    pre {
+      background: var(--code-bg);
+      color: #e2e8f0;
+      padding: 1rem;
+      border-radius: 8px;
+      overflow-x: auto;
+      font-size: 0.85rem;
+      line-height: 1.45;
+    }
+
+    .fix-item {
+      border-left: 3px solid var(--accent);
+      padding: 0.25rem 0 0.25rem 0.95rem;
+      margin: 0.9rem 0;
+    }
+    .fix-item h3 { margin-top: 0; }
+
+    .modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(2, 6, 23, 0.9);
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem;
+      cursor: zoom-out;
+    }
+    .modal.open { display: flex; }
+    .modal img {
+      max-width: 96vw;
+      max-height: 92vh;
+      border-radius: 8px;
+      background: #ffffff;
+    }
+    footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.88rem;
+      padding: 1.5rem 1rem 3rem;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <h1>MiniF405-HD Study Guide</h1>
+    <p class="subtitle">
+      Open-source 20 x 20 mm (30.5 x 30.5 mm outline) drone flight controller designed in KiCad 10 for 2S to 6S Digital HD quads. Documented openly so anyone learning 4-layer PCB layout can inspect every decision, fix, and open test item.
+    </p>
+    <div class="badges">
+      <span class="badge ok">Schematic ERC: 0 errors, 0 warnings</span>
+      <span class="badge ok">PCB DRC: 0 errors, 0 unconnected</span>
+      <span class="badge ok">In1.Cu GND Plane: 0 cutting tracks</span>
+      <span class="badge todo">Fabrication &amp; flight tests: pending hardware</span>
+    </div>
+  </div>
+</header>
+
+<nav aria-label="Study sections">
+  <div class="wrap nav-links">
+    <a href="#status">Status</a>
+    <a href="#how-it-works">How it works</a>
+    <a href="#pinout">Pinout &amp; wiring</a>
+    <a href="#stackup">4-layer stackup</a>
+    <a href="#lessons">Problems fixed</a>
+    <a href="#testing">Bench &amp; flight plan</a>
+    <a href="#files">Files &amp; repo</a>
+  </div>
+</nav>
+
+<main class="wrap">
+
+  <section id="status">
+    <h2>Where the project stands right now</h2>
+    <p>
+      This started as a build-to-learn KiCad 10 project rather than a commercial product announcement. The design files, verification reports, and manufacturing outputs are finished, and the physical bring-up phase starts once the first boards are ordered.
+    </p>
+    <div class="grid-2">
+      <div class="card">
+        <span class="tag done">Done in CAD and software config</span>
+        <ul>
+          <li>KiCad 10 schematic (90 parts, 81 nets) with <code>0</code> ERC errors or warnings.</li>
+          <li>4-layer PCB layout (<code>30.5 x 30.5 mm</code>, 4-mil rules) with <code>0</code> DRC errors, <code>0</code> unconnected items, and 4 minor silkscreen warnings.</li>
+          <li>High-current netclasses enforced: <code>0.35 mm</code> on <code>+BATT</code>, <code>+5V</code>, <code>VTX_PWR</code>, and buck switch node <code>U5-SW</code>; <code>0.25 mm</code> on <code>VBUS</code>.</li>
+          <li>Unbroken inner <code>In1.Cu</code> ground plane (<code>0</code> routed tracks) stitched with <code>39</code> direct GND vias.</li>
+          <li>Full export in <code>fab/</code>: Gerbers, drill files, 56-row grouped BOM, 66-part CPL, and 3D STEP model.</li>
+          <li>Betaflight 4.5+ unified target header in <code>firmware/MINIF405_HD/config.h</code>.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <span class="tag pending">Not done yet (requires real boards)</span>
+        <ul>
+          <li>Ordering fabricated 4-layer PCBs and SMT assembly from a board house.</li>
+          <li>Cold resistance check and smoke-stopper bench power test.</li>
+          <li>Measuring <code>5.0 V</code> buck ripple and <code>3.3 V</code> LDO stability on an oscilloscope under load.</li>
+          <li>Compiling and flashing Betaflight <code>MINIF405_HD</code> over USB DFU and checking sensor initialization.</li>
+          <li>Motor direction test with props off and Blackbox gyro FFT noise inspection.</li>
+          <li>Tethered hover tuning and outdoor flight testing.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section id="how-it-works">
+    <h2>How the board works</h2>
+    <p>
+      The flight controller samples the 6-axis gyro over SPI, computes PID motor outputs in the STM32F405 MCU, logs flight data to NOR flash, and sends motor commands over an 8-pin harness to a 4-in-1 ESC.
+    </p>
+
+    <div class="grid-2">
+      <div class="card">
+        <h3>Power tree (2S to 6S down to 3.3 V)</h3>
+        <pre>J1 Pin 1 (+BATT, 6.5V to 26V)
+  ├── D1 (SMBJ28A TVS clamps spikes above 28V)
+  ├── 100k / 10k divider -> PC2 (11:1 VBAT ADC)
+  ├── JP1 jumper -> J2 Pin 1 (VTX_PWR: VBAT or +5V)
+  └── U5 (TPS54302) + L1 (10uH) -> +5V rail (up to 3A)
+        ├── D2 (B5819W) &lt;- USB-C VBUS (5V bench power)
+        ├── Receiver (UART2), GPS (UART3), LEDs, Buzzer
+        └── U6 (AP2112K-3.3 LDO) -> +3V3 rail (600mA)
+              ├── U1 STM32F405RGT6 (VDD + filtered VDDA)
+              ├── U2 ICM-42688-P IMU
+              ├── U3 W25Q128 16MB Blackbox Flash
+              └── U4 BMP280 Barometer</pre>
+      </div>
+      <div class="card">
+        <h3>Why Digital HD only (no analog OSD chip)</h3>
+        <p>
+          Classic analog flight controllers include an <code>AT7456E</code> OSD IC, a crystal or sync buffer, and analog video passives. On a <code>20 x 20 mm</code> board, that chip takes valuable routing area near the MCU and adds roughly $2.50 to $4.00 per board.
+        </p>
+        <p>
+          MiniF405-HD replaces analog OSD with a standard 6-pin JST-SH Digital HD plug (<code>J2</code>) wired for MSP DisplayPort on <code>UART1</code> plus an SBUS/HDL line on <code>UART6_RX</code>. That suits DJI O3, Caddx Vista, Walksnail, and HDZero setups.
+        </p>
+        <p>
+          Thick XT30/XT60 battery wires solder directly to the 4-in-1 ESC, not to this flight controller. Only regulated logic power, VTX power, telemetry, and four motor signals pass through <code>J1</code>.
+        </p>
+      </div>
+    </div>
+
+    <div class="grid-2" style="margin-top: 1rem;">
+      <figure>
+        <img class="zoomable" src="assets/03_pcb_3d_top.png" alt="3D top render showing STM32F405, TPS54302 buck, USB-C, and JST-SH plugs">
+        <figcaption>Top side (F.Cu): STM32F405RGT6, TPS54302 5V/3A buck with 10uH inductor on the left, USB-C on the right, VTX and ESC headers top and bottom. Click any image to zoom.</figcaption>
+      </figure>
+      <figure>
+        <img class="zoomable" src="assets/05_pcb_3d_bottom.png" alt="3D bottom render showing ICM-42688-P gyro, W25Q128 flash, BMP280 barometer, and solder pads">
+        <figcaption>Bottom side (B.Cu): ICM-42688-P gyro, W25Q128 flash, BMP280 barometer, AP2112K 3.3 V LDO, USB ESD, SMBJ28A TVS diode, BOOT0 button, JP1 jumper, and 19 edge solder pads.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section id="pinout">
+    <h2>Pinout, wiring, and STM32F405 map</h2>
+    <figure style="margin-bottom: 1.25rem;">
+      <img class="zoomable" src="assets/06_pinout_diagram.png" alt="MiniF405-HD complete top and bottom pinout diagram">
+      <figcaption>Full top and bottom pinout reference, including the JP1 voltage jumper rule (default VBAT; cut center-right trace and bridge left for 5V VTX).</figcaption>
+    </figure>
+
+    <div class="search-row">
+      <div class="filter-tabs" role="tablist" aria-label="Filter pin allocation">
+        <button class="tab-btn active" data-cat="all">All pins (35)</button>
+        <button class="tab-btn" data-cat="motor">Motors &amp; sensors</button>
+        <button class="tab-btn" data-cat="uart">UARTs (VTX / RX / GPS)</button>
+        <button class="tab-btn" data-cat="power">Power, USB &amp; debug</button>
+      </div>
+      <input type="search" id="pinSearch" placeholder="Search pin, net, or pad (e.g. PB0, SPI1, J2)">
+    </div>
+
+    <div class="table-wrap">
+      <table id="pinTable">
+        <thead>
+          <tr>
+            <th>Function</th>
+            <th>Net</th>
+            <th>STM32 Pin</th>
+            <th>Pin #</th>
+            <th>Target / Notes</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="stackup">
+    <h2>4-layer PCB stackup and noise control</h2>
+    <p>
+      In a compact flight controller, the DC-DC switching node switches fast with sharp current edges while the gyro measures millidegrees per second next door. Splitting copper across four layers lets the board keep an uninterrupted ground plane between them.
+    </p>
+
+    <div class="layer-tabs" role="tablist" aria-label="Select PCB layer view">
+      <button class="tab-btn active" data-layer="grid">2x2 All layers</button>
+      <button class="tab-btn" data-layer="combined">Combined 2D</button>
+      <button class="tab-btn" data-layer="fcu">Layer 1: F.Cu (Top)</button>
+      <button class="tab-btn" data-layer="in1">Layer 2: In1.Cu (Solid GND)</button>
+      <button class="tab-btn" data-layer="in2">Layer 3: In2.Cu (Inner Power/Sig)</button>
+      <button class="tab-btn" data-layer="bcu">Layer 4: B.Cu (Bottom)</button>
+    </div>
+
+    <div class="layer-stage">
+      <figure style="margin-top: 0;">
+        <img id="layerImg" class="zoomable" src="assets/02_pcb_layers_grid.png" alt="PCB layer view">
+      </figure>
+      <div class="card" id="layerInfo">
+        <h3>4-layer copper overview</h3>
+        <p>Total board copper: <code>1067</code> routed segments and <code>129</code> vias (<code>39</code> direct GND stitching vias) inside <code>30.5 x 30.5 mm</code>.</p>
+        <ul>
+          <li><strong>F.Cu (Top):</strong> 383 segments. MCU, 5 V buck stage, USB-C, J1, and J2.</li>
+          <li><strong>In1.Cu (Inner 1):</strong> 0 cutting tracks. Solid GND reference plane.</li>
+          <li><strong>In2.Cu (Inner 2):</strong> 164 segments. Cross-unders and <code>0.35 mm</code> inner power runs.</li>
+          <li><strong>B.Cu (Bottom):</strong> 520 segments. Sensors, flash, LDO, TVS, and 19 edge solder pads.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section id="lessons">
+    <h2>What we ran into and fixed</h2>
+    <p>
+      These are the concrete design mistakes and layout bottlenecks caught before sending files to fabrication.
+    </p>
+
+    <div class="fix-item">
+      <h3>1. Autorouted power tracks were far too narrow</h3>
+      <p>
+        The early pass routed every net at the <code>0.14 mm</code> default signal width, including battery input and the 5 V rail. On real hardware that causes excessive voltage drop and heating under a 5 V receiver, GPS, and LED strip load. We added explicit KiCad netclasses so <code>+BATT</code>, <code>+5V</code>, <code>VTX_PWR</code>, and the buck switch node <code>Net-(U5-SW)</code> run at <code>0.35 mm</code>, and USB <code>VBUS</code> runs at <code>0.25 mm</code>.
+      </p>
+    </div>
+
+    <div class="fix-item">
+      <h3>2. Signal traces slicing through the inner ground plane</h3>
+      <p>
+        Left unconstrained, FreeRouting dropped traces onto <code>In1.Cu</code> right underneath the MCU and gyro, breaking the return path. Blocking routing on <code>In1.Cu</code> inside the DSN setup and stitching zones with <code>39</code> GND vias kept <code>In1.Cu</code> at zero routed tracks.
+      </p>
+    </div>
+
+    <div class="fix-item">
+      <h3>3. Legacy analog OSD did not fit cost or area goals</h3>
+      <p>
+        Fitting an <code>AT7456E</code> OSD chip and video support passives on <code>20 x 20 mm</code> drove BOM cost up and crowded SPI lines. Moving solely to a 6-pin Digital HD connector (<code>J2</code>) saved ~$3 per board and cleared space around <code>U1</code>.
+      </p>
+    </div>
+
+    <div class="fix-item">
+      <h3>4. USB-C 3D STEP model exported empty pads</h3>
+      <p>
+        Early mechanical exports missed the USB-C housing because KiCad could not find the 3D package path. Linking KiCad 10's installed GCT <code>USB4105</code> STEP file fixed both 3D renders and mechanical assembly exports (<code>fab/MiniF405_HD.step</code>).
+      </p>
+    </div>
+
+    <div class="fix-item">
+      <h3>5. Cramped and overlapping pinout documentation</h3>
+      <p>
+        The first pinout graphic stacked badges over <code>U7</code>, <code>U3</code>, and <code>U2</code>, clipped the right panel border, and crossed the <code>U1</code> MCU line over the buck stage. Expanding the diagram to <code>2720 x 1360</code>, staggering outside elbows, routing <code>U1</code> out the upper-right, and placing the <code>JP1</code> jumper guide in the open top-right eliminated every crossing.
+      </p>
+    </div>
+  </section>
+
+  <section id="testing">
+    <h2>Bench-to-flight test roadmap (next phase)</h2>
+    <p>
+      Hardware verification only counts when tested on physical silicon. Once the prototype batch is fabricated, these steps check power safety, sensor behavior, and flight stability in order:
+    </p>
+    <ol>
+      <li><strong>Cold continuity test:</strong> Check resistance across <code>+BATT/GND</code>, <code>+5V/GND</code>, and <code>+3V3/GND</code> with a multimeter before applying power.</li>
+      <li><strong>USB-only bring-up:</strong> Plug USB-C into a powered hub with current monitoring. Verify <code>~4.7 V</code> on <code>+5V</code> and <code>3.30 V</code> on <code>+3V3</code>, then hold <code>SW1</code> (<code>BOOT0</code>) to verify STM32 DFU mode.</li>
+      <li><strong>Firmware compile and flash:</strong> Build Betaflight using <code>firmware/MINIF405_HD/config.h</code>, flash via DFU, and verify gyro tilt alignment (<code>CW0_DEG</code>), BMP280 pressure, and W25Q128 Blackbox detection.</li>
+      <li><strong>Current-limited battery test:</strong> Power <code>J1</code> from a bench supply set to <code>12 V</code> with a <code>200 mA</code> limit, then inspect <code>5 V</code> buck switching ripple and <code>3.3 V</code> noise on an oscilloscope.</li>
+      <li><strong>Props-off ESC and receiver verification:</strong> Bind ELRS/CRSF on <code>UART2</code>, verify each motor output on <code>M1</code> through <code>M4</code> in Betaflight Motor tab, and check <code>11:1</code> VBAT ADC calibration.</li>
+      <li><strong>Tethered hover and Blackbox FFT:</strong> Run a short hover over soft ground or a test rig, pull the Blackbox log from flash, and check gyro frequency peaks before full PID/notch tuning.</li>
+    </ol>
+  </section>
+
+  <section id="files">
+    <h2>Schematic, fabrication files, and source</h2>
+    <figure style="margin-bottom: 1.15rem;">
+      <img class="zoomable" src="assets/01_schematic.png" alt="Complete MiniF405-HD KiCad 10 schematic">
+      <figcaption>Full schematic capture (90 parts, 81 nets, 0 ERC errors/warnings). Click to open full size.</figcaption>
+    </figure>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Directory or file</th>
+            <th>Contents</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td><code>hardware/MiniF405_HD.kicad_pro</code></td><td>KiCad 10 project, design rules, and netclasses</td></tr>
+          <tr><td><code>hardware/MiniF405_HD.kicad_sch</code></td><td>Schematic source (0 ERC errors in <code>erc_report.json</code>)</td></tr>
+          <tr><td><code>hardware/MiniF405_HD.kicad_pcb</code></td><td>4-layer routed PCB (0 DRC errors in <code>drc_report.json</code>)</td></tr>
+          <tr><td><code>fab/MiniF405_HD_gerbers.zip</code></td><td>4-layer Gerber and Excellon drill archive ready for fabrication</td></tr>
+          <tr><td><code>fab/MiniF405_HD_BOM.csv</code></td><td>56-row grouped BOM (86 total entries including test pads and JP1)</td></tr>
+          <tr><td><code>fab/MiniF405_HD_CPL.csv</code></td><td>Top and bottom SMT pick-and-place coordinates (66 parts)</td></tr>
+          <tr><td><code>fab/MiniF405_HD.step</code></td><td>3D STEP mechanical assembly with connectors and ICs</td></tr>
+          <tr><td><code>firmware/MINIF405_HD/config.h</code></td><td>Betaflight 4.5+ target pin and timer definition (untested on hardware)</td></tr>
+          <tr><td><code>scripts/</code></td><td>Deterministic Python generators for schematic, PCB, layers, and pinout</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  MiniF405-HD Open-Source Hardware | MIT License | Designed in KiCad 10.0.8
+</footer>
+
+<div class="modal" id="imgModal" aria-hidden="true">
+  <img id="modalImg" src="" alt="Expanded view">
+</div>
+
+<script>
+  const PINS = [
+    ["Motor 1", "MOTOR1", "PB0", 26, "TIM3_CH3 -> ESC J1 Pin 3", "motor"],
+    ["Motor 2", "MOTOR2", "PB1", 27, "TIM3_CH4 -> ESC J1 Pin 4", "motor"],
+    ["Motor 3", "MOTOR3", "PB5", 57, "TIM3_CH2 -> ESC J1 Pin 5", "motor"],
+    ["Motor 4", "MOTOR4", "PB4", 56, "TIM3_CH1 -> ESC J1 Pin 6", "motor"],
+    ["Gyro SPI1 SCK", "SPI1_SCK", "PA5", 21, "ICM-42688-P Pin 13", "motor"],
+    ["Gyro SPI1 MISO", "SPI1_MISO", "PA6", 22, "ICM-42688-P Pin 1", "motor"],
+    ["Gyro SPI1 MOSI", "SPI1_MOSI", "PA7", 23, "ICM-42688-P Pin 14", "motor"],
+    ["Gyro CS", "GYRO_CS", "PA4", 20, "10k pull-up -> ICM-42688-P Pin 12", "motor"],
+    ["Gyro INT1", "GYRO_INT", "PC4", 24, "EXTI4 -> ICM-42688-P Pin 4", "motor"],
+    ["Flash SPI2 SCK", "SPI2_SCK", "PB13", 34, "W25Q128JVSIQ Pin 6", "motor"],
+    ["Flash SPI2 MISO", "SPI2_MISO", "PB14", 35, "W25Q128JVSIQ Pin 2", "motor"],
+    ["Flash SPI2 MOSI", "SPI2_MOSI", "PB15", 36, "W25Q128JVSIQ Pin 5", "motor"],
+    ["Flash CS", "FLASH_CS", "PB12", 33, "10k pull-up -> W25Q128 Pin 1", "motor"],
+    ["I2C1 SCL (Baro/GPS)", "I2C1_SCL", "PB8", 61, "4.7k pull-up -> BMP280 & Pad TP9", "motor"],
+    ["I2C1 SDA (Baro/GPS)", "I2C1_SDA", "PB9", 62, "4.7k pull-up -> BMP280 & Pad TP10", "motor"],
+    ["HD VTX TX1", "UART1_TX", "PA9", 42, "MSP DisplayPort -> J2 Pin 3 (to VTX RX)", "uart"],
+    ["HD VTX RX1", "UART1_RX", "PA10", 43, "MSP DisplayPort -> J2 Pin 4 (to VTX TX)", "uart"],
+    ["RC RX TX2", "UART2_TX", "PA2", 16, "ELRS / CRSF pad TP3", "uart"],
+    ["RC RX RX2", "UART2_RX", "PA3", 17, "ELRS / CRSF pad TP4", "uart"],
+    ["GPS TX3", "UART3_TX", "PB10", 29, "GPS pad TP7", "uart"],
+    ["GPS RX3", "UART3_RX", "PB11", 30, "GPS pad TP8", "uart"],
+    ["ESC Telem RX4", "UART4_RX", "PA1", 15, "ESC telemetry -> J1 Pin 8", "uart"],
+    ["Spare TX4", "UART4_TX", "PA0", 14, "Aux solder pad TP14", "uart"],
+    ["HD VTX SBUS RX6", "UART6_RX", "PC7", 38, "VTX HDL/SBUS -> J2 Pin 6", "uart"],
+    ["Spare TX6", "UART6_TX", "PC6", 37, "Aux solder pad TP15", "uart"],
+    ["VBAT ADC", "VBAT_ADC", "PC2", 10, "100k / 10k divider (11:1 scale)", "power"],
+    ["Current ADC", "CURR_ADC", "PC1", 9, "1k + 100nF RC -> J1 Pin 7", "power"],
+    ["LED Strip", "LED_STRIP", "PA8", 41, "TIM1_CH1 -> WS2812 pad TP13", "power"],
+    ["Status LED", "LED0", "PC3", 11, "Blue status LED (LED1)", "power"],
+    ["Beeper Gate", "BEEPER", "PC13", 2, "Drives 2N7002 N-MOSFET -> TP12 (BZ-)", "power"],
+    ["USB OTG D- / D+", "USB_DM / DP", "PA11 / PA12", "44 / 45", "USBLC6-2SC6 ESD -> J3 Type-C", "power"],
+    ["USB Detect", "USB_DETECT", "PC5", 25, "10k / 20k divider from VBUS", "power"],
+    ["8 MHz Crystal", "OSC_IN / OUT", "PH0 / PH1", "5 / 6", "HSE crystal + two 18pF caps", "power"],
+    ["SWD Debug", "SWDIO / SWCLK", "PA13 / PA14", "46 / 49", "Test pads TP18 / TP19", "power"],
+    ["Boot / Reset / VCAP", "BOOT0 / NRST / VCAP", "60 / 7 / 31,47", "-", "DFU switch SW1, 100nF reset, 2x 2.2uF VCAP", "power"]
+  ];
+
+  const tbody = document.querySelector("#pinTable tbody");
+  const searchInput = document.getElementById("pinSearch");
+  let activeCat = "all";
+
+  function renderPins() {
+    const q = searchInput.value.trim().toLowerCase();
+    tbody.innerHTML = "";
+    for (const [fn, net, pin, num, notes, cat] of PINS) {
+      if (activeCat !== "all" && cat !== activeCat) continue;
+      const hay = `${fn} ${net} ${pin} ${notes}`.toLowerCase();
+      if (q && !hay.includes(q)) continue;
+      const tr = document.createElement("tr");
+      tr.innerHTML = `<td>${fn}</td><td><code>${net}</code></td><td><code>${pin}</code></td><td>${num}</td><td>${notes}</td>`;
+      tbody.appendChild(tr);
+    }
+  }
+  renderPins();
+
+  document.querySelectorAll(".filter-tabs .tab-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll(".filter-tabs .tab-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      activeCat = btn.dataset.cat;
+      renderPins();
+    });
+  });
+  searchInput.addEventListener("input", renderPins);
+
+  const LAYERS = {
+    grid: {
+      src: "assets/02_pcb_layers_grid.png",
+      title: "4-layer copper overview",
+      html: `<p>Total board copper: <code>1067</code> routed segments and <code>129</code> vias (<code>39</code> direct GND stitching vias) inside <code>30.5 x 30.5 mm</code>.</p>
+             <ul>
+               <li><strong>F.Cu (Top):</strong> 383 segments. MCU, 5 V buck stage, USB-C, J1, and J2.</li>
+               <li><strong>In1.Cu (Inner 1):</strong> 0 cutting tracks. Solid GND reference plane.</li>
+               <li><strong>In2.Cu (Inner 2):</strong> 164 segments. Cross-unders and <code>0.35 mm</code> inner power runs.</li>
+               <li><strong>B.Cu (Bottom):</strong> 520 segments. Sensors, flash, LDO, TVS, and 19 edge solder pads.</li>
+             </ul>`
+    },
+    combined: {
+      src: "assets/02_pcb_2d_layout.png",
+      title: "Combined 2D copper and silkscreen",
+      html: `<p>Shows all four copper layers overlaid with board outline, <code>3.2 mm</code> M3 mounting holes, and silkscreen labels.</p>
+             <p>Notice how <code>U5</code> and <code>L1</code> sit along the left edge of <code>F.Cu</code> so high-current switching stays isolated from the analog ADC pins and the bottom-mounted gyro.</p>`
+    },
+    fcu: {
+      src: "assets/layer_1_F_Cu_top.png",
+      title: "Layer 1: F.Cu (Top component layer)",
+      html: `<p><strong>383 routed segments.</strong></p>
+             <ul>
+               <li>Holds STM32F405RGT6 (<code>U1</code>), TPS54302 buck (<code>U5</code>), <code>10 uH</code> inductor (<code>L1</code>), USB-C (<code>J3</code>), 8-pin ESC plug (<code>J1</code>), and 6-pin VTX plug (<code>J2</code>).</li>
+               <li>Wide <code>0.35 mm</code> tracks feed <code>+BATT</code>, <code>Net-(U5-SW)</code>, <code>+5V</code>, and <code>VTX_PWR</code>.</li>
+             </ul>`
+    },
+    in1: {
+      src: "assets/layer_2_In1_Cu_gnd.png",
+      title: "Layer 2: In1.Cu (Unbroken ground plane)",
+      html: `<p><strong>0 routed signal or power segments.</strong></p>
+             <ul>
+               <li>Maintains a single continuous low-impedance ground return directly beneath top components and above bottom sensors.</li>
+               <li>Connected to top and bottom copper through <code>39</code> dedicated GND vias.</li>
+             </ul>`
+    },
+    in2: {
+      src: "assets/layer_3_In2_Cu_inner.png",
+      title: "Layer 3: In2.Cu (Inner power and signal layer)",
+      html: `<p><strong>164 routed segments.</strong></p>
+             <ul>
+               <li>Carries cross-under signal lines plus <code>0.35 mm</code> inner segments for <code>+BATT</code> (4 segs), <code>+5V</code> (10 segs), and <code>VTX_PWR</code> (3 segs).</li>
+               <li>Keeps <code>In1.Cu</code> intact without resorting to external jumper traces.</li>
+             </ul>`
+    },
+    bcu: {
+      src: "assets/layer_4_B_Cu_bottom.png",
+      title: "Layer 4: B.Cu (Bottom sensor and pad layer)",
+      html: `<p><strong>520 routed segments.</strong></p>
+             <ul>
+               <li>Holds ICM-42688-P gyro (<code>U2</code>), W25Q128 flash (<code>U3</code>), BMP280 baro (<code>U4</code>), AP2112K 3.3 V LDO (<code>U6</code>), USBLC6 ESD (<code>U7</code>), SMBJ28A TVS (<code>D1</code>), BOOT0 switch (<code>SW1</code>), and <code>JP1</code>.</li>
+               <li>Includes 19 edge-aligned <code>1.0 x 1.0 mm</code> ENIG pads for ELRS/CRSF, GPS/I2C, buzzer, LED strip, and SWD debug.</li>
+             </ul>`
+    }
+  };
+
+  const layerImg = document.getElementById("layerImg");
+  const layerInfo = document.getElementById("layerInfo");
+  document.querySelectorAll(".layer-tabs .tab-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll(".layer-tabs .tab-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      const d = LAYERS[btn.dataset.layer];
+      layerImg.src = d.src;
+      layerInfo.innerHTML = `<h3>${d.title}</h3>${d.html}`;
+    });
+  });
+
+  const modal = document.getElementById("imgModal");
+  const modalImg = document.getElementById("modalImg");
+  document.querySelectorAll("img.zoomable").forEach(img => {
+    img.addEventListener("click", () => {
+      modalImg.src = img.src;
+      modal.classList.add("open");
+      modal.setAttribute("aria-hidden", "false");
+    });
+  });
+  modal.addEventListener("click", () => {
+    modal.classList.remove("open");
+    modal.setAttribute("aria-hidden", "true");
+  });
+  document.addEventListener("keydown", e => {
+    if (e.key === "Escape") {
+      modal.classList.remove("open");
+      modal.setAttribute("aria-hidden", "true");
+    }
+  });
+</script>
+</body>
+</html>
