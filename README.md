@@ -2,7 +2,7 @@
 
 Open-source 20 x 20 mm drone flight controller designed in KiCad 10 for micro and sub-250 g Digital HD quads (2S to 6S LiPo).
 
-I built this repository as a hands-on hardware project to learn 4-layer flight controller layout from scratch: schematic capture, stackup planning, noise isolation around the IMU and switching regulator, automated checks, and fabrication export. Every file here is real CAD and firmware config output, and this repo stays honest about what is finished in KiCad and what still waits on physical boards.
+Most off-the-shelf 20 x 20 mm F405 flight controllers cost 35 to 60 USD and still carry legacy analog OSD hardware (`AT7456E`) that Digital HD pilots never use. I built MiniF405-HD with KiCad 10 and AI-assisted generation while driving the cost tradeoffs, checking all 4 copper layers, auditing current track widths and noise isolation, and running ERC/DRC checks. Every file here is real CAD and firmware config output, and this repo stays open about what is finished in KiCad and what still waits on physical boards.
 
 [Study guide page (`docs/index.html`)](docs/index.html) | [Hardware architecture](docs/ARCHITECTURE.md) | [Design notes and test plan](docs/STUDY_GUIDE.md)
 
@@ -53,10 +53,12 @@ The CAD design, checks, and fabrication outputs are done. No physical board has 
 
 Splitting the board across 4 copper layers solved most of the congestion inside `30.5 x 30.5 mm`. High-current switching and connectors sit on `F.Cu`, `In1.Cu` stays a continuous ground reference plane, `In2.Cu` handles cross-under routing for power and signals, and sensitive digital sensors sit on `B.Cu`.
 
+![MiniF405-HD final 4-layer PCB inside KiCad 10 PCB Editor](media/07_kicad_pcb_editor.png)
+
 ![4-layer copper breakdown](media/02_pcb_layers_grid.png)
 
 <details>
-<summary>Schematic capture and combined 2D layout</summary>
+<summary>Schematic capture and combined 2D copper SVG</summary>
 
 ![Schematic capture](media/01_schematic.png)
 ![Combined 2D layout](media/02_pcb_2d_layout.png)

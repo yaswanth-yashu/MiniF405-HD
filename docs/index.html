@@ -305,7 +305,7 @@
   <section id="status">
     <h2>Where the project stands right now</h2>
     <p>
-      This started as a build-to-learn KiCad 10 project rather than a commercial product announcement. The design files, verification reports, and manufacturing outputs are finished, and the physical bring-up phase starts once the first boards are ordered.
+      Most commercial 20 x 20 mm F405 flight controllers sell for 35 to 60 USD and still carry analog OSD hardware (<code>AT7456E</code>) that Digital HD quads never use. MiniF405-HD started as a build-to-learn KiCad 10 project using AI-assisted generation and step-by-step layer review to target roughly 8 to 10 USD in parts and 4-layer PCB cost. The CAD files, ERC/DRC checks, and fabrication outputs are done, while physical bring-up starts once the first boards are ordered.
     </p>
     <div class="grid-2">
       <div class="card">
@@ -421,8 +421,9 @@
     </p>
 
     <div class="layer-tabs" role="tablist" aria-label="Select PCB layer view">
-      <button class="tab-btn active" data-layer="grid">2x2 All layers</button>
-      <button class="tab-btn" data-layer="combined">Combined 2D</button>
+      <button class="tab-btn active" data-layer="kicad">KiCad 10 Editor</button>
+      <button class="tab-btn" data-layer="grid">2x2 All layers</button>
+      <button class="tab-btn" data-layer="combined">Combined 2D SVG</button>
       <button class="tab-btn" data-layer="fcu">Layer 1: F.Cu (Top)</button>
       <button class="tab-btn" data-layer="in1">Layer 2: In1.Cu (Solid GND)</button>
       <button class="tab-btn" data-layer="in2">Layer 3: In2.Cu (Inner Power/Sig)</button>
@@ -431,16 +432,16 @@
 
     <div class="layer-stage">
       <figure style="margin-top: 0;">
-        <img id="layerImg" class="zoomable" src="assets/02_pcb_layers_grid.png" alt="PCB layer view">
+        <img id="layerImg" class="zoomable" src="assets/07_kicad_pcb_editor.png" alt="Final 4-layer PCB in KiCad 10 PCB Editor">
       </figure>
       <div class="card" id="layerInfo">
-        <h3>4-layer copper overview</h3>
-        <p>Total board copper: <code>1067</code> routed segments and <code>129</code> vias (<code>39</code> direct GND stitching vias) inside <code>30.5 x 30.5 mm</code>.</p>
+        <h3>Final layout in KiCad 10 PCB Editor</h3>
+        <p>Live 4-layer board opened in KiCad 10 (<code>1067</code> routed segments, <code>129</code> vias, <code>39</code> GND stitching vias inside <code>30.5 x 30.5 mm</code>).</p>
         <ul>
-          <li><strong>F.Cu (Top):</strong> 383 segments. MCU, 5 V buck stage, USB-C, J1, and J2.</li>
-          <li><strong>In1.Cu (Inner 1):</strong> 0 cutting tracks. Solid GND reference plane.</li>
-          <li><strong>In2.Cu (Inner 2):</strong> 164 segments. Cross-unders and <code>0.35 mm</code> inner power runs.</li>
-          <li><strong>B.Cu (Bottom):</strong> 520 segments. Sensors, flash, LDO, TVS, and 19 edge solder pads.</li>
+          <li><strong>F.Cu (Red):</strong> 383 segments. MCU, 5 V buck stage, USB-C, J1, and J2.</li>
+          <li><strong>In1.Cu (Green Zone):</strong> 0 cutting tracks. Solid GND reference plane.</li>
+          <li><strong>In2.Cu (Orange):</strong> 164 segments. Cross-unders and <code>0.35 mm</code> inner power runs.</li>
+          <li><strong>B.Cu (Blue):</strong> 520 segments. Sensors, flash, LDO, TVS, and 19 edge solder pads.</li>
         </ul>
       </div>
     </div>
@@ -610,6 +611,17 @@
   searchInput.addEventListener("input", renderPins);
 
   const LAYERS = {
+    kicad: {
+      src: "assets/07_kicad_pcb_editor.png",
+      title: "Final layout in KiCad 10 PCB Editor",
+      html: `<p>Live 4-layer board opened in KiCad 10 (<code>1067</code> routed segments, <code>129</code> vias, <code>39</code> GND stitching vias inside <code>30.5 x 30.5 mm</code>).</p>
+             <ul>
+               <li><strong>F.Cu (Red):</strong> 383 segments. MCU, 5 V buck stage, USB-C, J1, and J2.</li>
+               <li><strong>In1.Cu (Green Zone):</strong> 0 cutting tracks. Solid GND reference plane.</li>
+               <li><strong>In2.Cu (Orange):</strong> 164 segments. Cross-unders and <code>0.35 mm</code> inner power runs.</li>
+               <li><strong>B.Cu (Blue):</strong> 520 segments. Sensors, flash, LDO, TVS, and 19 edge solder pads.</li>
+             </ul>`
+    },
     grid: {
       src: "assets/02_pcb_layers_grid.png",
       title: "4-layer copper overview",
