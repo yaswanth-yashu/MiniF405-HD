@@ -150,7 +150,7 @@
       display: block;
       border-radius: 8px;
       border: 1px solid var(--border);
-      background: #0b1120;
+      background: #f8fafc;
       cursor: zoom-in;
     }
     figcaption {
@@ -266,9 +266,56 @@
     footer {
       text-align: center;
       color: var(--muted);
-      font-size: 0.88rem;
-      padding: 1.5rem 1rem 3rem;
+      font-size: 0.9rem;
+      padding: 1.75rem 1rem 3rem;
+      border-top: 1px solid var(--border);
+      margin-top: 1rem;
     }
+    footer a {
+      color: var(--accent);
+      text-decoration: none;
+      font-weight: 600;
+    }
+    footer a:hover {
+      text-decoration: underline;
+    }
+    .table-wrap a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+    .table-wrap a:hover {
+      text-decoration: underline;
+    }
+    footer a {
+      color: var(--accent);
+      text-decoration: none;
+      font-weight: 600;
+    }
+    footer a:hover {
+      text-decoration: underline;
+    }
+    .header-links {
+      margin-top: 0.9rem;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.65rem;
+    }
+    .header-links a {
+      display: inline-block;
+      color: #f8fafc;
+      background: #0284c7;
+      text-decoration: none;
+      font-size: 0.86rem;
+      font-weight: 600;
+      padding: 0.38rem 0.82rem;
+      border-radius: 7px;
+    }
+    .header-links a.secondary {
+      background: #1e293b;
+      border: 1px solid #334155;
+      color: #e2e8f0;
+    }
+    .header-links a:hover { opacity: 0.92; }
   </style>
 </head>
 <body>
@@ -285,6 +332,11 @@
       <span class="badge ok">In1.Cu GND Plane: 0 cutting tracks</span>
       <span class="badge todo">Fabrication &amp; flight tests: pending hardware</span>
     </div>
+    <div class="header-links">
+      <a href="https://github.com/yaswanth-yashu/MiniF405-HD" target="_blank" rel="noopener">GitHub Repository</a>
+      <a class="secondary" href="https://github.com/yaswanth-yashu/MiniF405-HD/blob/main/docs/ARCHITECTURE.md" target="_blank" rel="noopener">Architecture Spec</a>
+      <a class="secondary" href="https://github.com/yaswanth-yashu/MiniF405-HD/tree/main/fab" target="_blank" rel="noopener">Gerbers, BOM &amp; STEP</a>
+    </div>
   </div>
 </header>
 
@@ -297,6 +349,7 @@
     <a href="#lessons">Problems fixed</a>
     <a href="#testing">Bench &amp; flight plan</a>
     <a href="#files">Files &amp; repo</a>
+    <a href="https://github.com/yaswanth-yashu/MiniF405-HD" target="_blank" rel="noopener">GitHub Repo</a>
   </div>
 </nav>
 
@@ -507,7 +560,7 @@
   <section id="files">
     <h2>Schematic, fabrication files, and source</h2>
     <figure style="margin-bottom: 1.15rem;">
-      <img class="zoomable" src="assets/01_schematic.png" alt="Complete MiniF405-HD KiCad 10 schematic">
+      <img class="zoomable" style="background: #ffffff;" src="assets/01_schematic.png?v=2" alt="Complete MiniF405-HD KiCad 10 schematic">
       <figcaption>Full schematic capture (90 parts, 81 nets, 0 ERC errors/warnings). Click to open full size.</figcaption>
     </figure>
     <div class="table-wrap">
@@ -519,15 +572,15 @@
           </tr>
         </thead>
         <tbody>
-          <tr><td><code>hardware/MiniF405_HD.kicad_pro</code></td><td>KiCad 10 project, design rules, and netclasses</td></tr>
-          <tr><td><code>hardware/MiniF405_HD.kicad_sch</code></td><td>Schematic source (0 ERC errors in <code>erc_report.json</code>)</td></tr>
-          <tr><td><code>hardware/MiniF405_HD.kicad_pcb</code></td><td>4-layer routed PCB (0 DRC errors in <code>drc_report.json</code>)</td></tr>
-          <tr><td><code>fab/MiniF405_HD_gerbers.zip</code></td><td>4-layer Gerber and Excellon drill archive ready for fabrication</td></tr>
-          <tr><td><code>fab/MiniF405_HD_BOM.csv</code></td><td>56-row grouped BOM (86 total entries including test pads and JP1)</td></tr>
-          <tr><td><code>fab/MiniF405_HD_CPL.csv</code></td><td>Top and bottom SMT pick-and-place coordinates (66 parts)</td></tr>
-          <tr><td><code>fab/MiniF405_HD.step</code></td><td>3D STEP mechanical assembly with connectors and ICs</td></tr>
-          <tr><td><code>firmware/MINIF405_HD/config.h</code></td><td>Betaflight 4.5+ target pin and timer definition (untested on hardware)</td></tr>
-          <tr><td><code>scripts/</code></td><td>Deterministic Python generators for schematic, PCB, layers, and pinout</td></tr>
+          <tr><td><a href="https://github.com/yaswanth-yashu/MiniF405-HD/blob/main/hardware/MiniF405_HD.kicad_pro" target="_blank" rel="noopener"><code>hardware/MiniF405_HD.kicad_pro</code></a></td><td>KiCad 10 project, design rules, and netclasses</td></tr>
+          <tr><td><a href="https://github.com/yaswanth-yashu/MiniF405-HD/blob/main/hardware/MiniF405_HD.kicad_sch" target="_blank" rel="noopener"><code>hardware/MiniF405_HD.kicad_sch</code></a></td><td>Schematic source (0 ERC errors in <code>erc_report.json</code>)</td></tr>
+          <tr><td><a href="https://github.com/yaswanth-yashu/MiniF405-HD/blob/main/hardware/MiniF405_HD.kicad_pcb" target="_blank" rel="noopener"><code>hardware/MiniF405_HD.kicad_pcb</code></a></td><td>4-layer routed PCB (0 DRC errors in <code>drc_report.json</code>)</td></tr>
+          <tr><td><a href="https://github.com/yaswanth-yashu/MiniF405-HD/blob/main/fab/MiniF405_HD_gerbers.zip" target="_blank" rel="noopener"><code>fab/MiniF405_HD_gerbers.zip</code></a></td><td>4-layer Gerber and Excellon drill archive ready for fabrication</td></tr>
+          <tr><td><a href="https://github.com/yaswanth-yashu/MiniF405-HD/blob/main/fab/MiniF405_HD_BOM.csv" target="_blank" rel="noopener"><code>fab/MiniF405_HD_BOM.csv</code></a></td><td>56-row grouped BOM (86 total entries including test pads and JP1)</td></tr>
+          <tr><td><a href="https://github.com/yaswanth-yashu/MiniF405-HD/blob/main/fab/MiniF405_HD_CPL.csv" target="_blank" rel="noopener"><code>fab/MiniF405_HD_CPL.csv</code></a></td><td>Top and bottom SMT pick-and-place coordinates (66 parts)</td></tr>
+          <tr><td><a href="https://github.com/yaswanth-yashu/MiniF405-HD/blob/main/fab/MiniF405_HD.step" target="_blank" rel="noopener"><code>fab/MiniF405_HD.step</code></a></td><td>3D STEP mechanical assembly with connectors and ICs</td></tr>
+          <tr><td><a href="https://github.com/yaswanth-yashu/MiniF405-HD/blob/main/firmware/MINIF405_HD/config.h" target="_blank" rel="noopener"><code>firmware/MINIF405_HD/config.h</code></a></td><td>Betaflight 4.5+ target pin and timer definition (untested on hardware)</td></tr>
+          <tr><td><a href="https://github.com/yaswanth-yashu/MiniF405-HD/tree/main/scripts" target="_blank" rel="noopener"><code>scripts/</code></a></td><td>Deterministic Python generators for schematic, PCB, layers, and pinout</td></tr>
         </tbody>
       </table>
     </div>
@@ -536,7 +589,20 @@
 </main>
 
 <footer>
-  MiniF405-HD Open-Source Hardware | MIT License | Designed in KiCad 10.0.8
+  <div>
+    <strong>MiniF405-HD Open-Source Hardware</strong> | Designed in KiCad 10.0.8
+  </div>
+  <div style="margin-top: 0.45rem;">
+    <a href="https://github.com/yaswanth-yashu/MiniF405-HD" target="_blank" rel="noopener">GitHub Repo</a>
+    &middot;
+    <a href="https://yaswanth-yashu.github.io/MiniF405-HD/" target="_blank" rel="noopener">GitHub Pages</a>
+    &middot;
+    <a href="https://github.com/yaswanth-yashu/MiniF405-HD/blob/main/docs/ARCHITECTURE.md" target="_blank" rel="noopener">Architecture</a>
+    &middot;
+    <a href="https://github.com/yaswanth-yashu/MiniF405-HD/blob/main/docs/STUDY_GUIDE.md" target="_blank" rel="noopener">Design Notes</a>
+    &middot;
+    <a href="https://github.com/yaswanth-yashu/MiniF405-HD/blob/main/LICENSE" target="_blank" rel="noopener">MIT License</a>
+  </div>
 </footer>
 
 <div class="modal" id="imgModal" aria-hidden="true">
