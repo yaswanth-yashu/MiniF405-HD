@@ -1,83 +1,72 @@
 # MiniF405-HD design notes and study guide
 
-This guide walks through how MiniF405-HD works, why specific parts and layout choices were made, what bugs came up during design, and what testing still has to happen once physical boards are built.
+This guide walks through how MiniF405-HD (`rev 1.1`) works, why specific parts and layout choices were changed after review, and what testing still has to happen once physical boards are built.
 
 ## How the board works
 
-A flight controller has one main job: read motion and orientation sensors several thousand times per second, compute motor corrections in the MCU, and send DShot commands to the 4-in-1 ESC without dropping samples or rebooting under voltage sag.
+A flight controller reads motion and pressure sensors thousands of times per second, runs the Betaflight PID loop in the MCU, and outputs Bidirectional DShot motor commands to the 4-in-1 ESC without dropping samples or rebooting under voltage sag.
 
-### 1. Power path (2S to 6S battery down to 3.3 V)
+### 1. Power path (2S to 6S battery down to dual 3.3 V rails)
 
-1. Battery power (`+BATT`, `6.5 V` to `26 V`) enters through pin 1 of the 8-pin ESC connector (`J1`). Thick battery XT30 or XT60 leads solder onto the 4-in-1 ESC itself; the flight controller only carries MCU, receiver, GPS, and optional VTX power.
-2. `D1` (`SMBJ28A` TVS diode) sits right near the input to clamp inductive voltage spikes above `28 V` when motors brake aggressively.
-3. `U5` (`TPS54302DDCR`) and `L1` (`10 uH`) step `+BATT` down to `+5V` (rated up to `3 A`) for receivers, GPS modules, buzzer, LED strip, and optional 5 V VTX setups.
-4. When you plug in USB Type-C (`J3`), `VBUS` feeds the `+5V` rail through a Schottky diode (`D2`, `B5819W`) so you can configure Betaflight on the bench without a battery plugged in, without back-feeding USB into `+BATT`.
-5. `U6` (`AP2112K-3.3`) regulates `+5V` down to a quiet `+3V3` rail for `U1` (STM32F405), `U2` (ICM-42688-P gyro), `U3` (16 MB flash), and `U4` (BMP280 barometer). `VDDA` on the MCU gets extra RC/bead filtering to keep `VBAT` and current ADC readings stable.
+1. Battery power (`+BATT`, `6.5 V` to `26 V`) enters through pin 1 of the 8-pin ESC connector (`J1`). Thick XT30 or XT60 battery wires solder onto the 4-in-1 ESC itself; the flight controller only carries MCU, receiver, GPS, and optional VTX power.
+2. `D1` (`SMBJ28A` TVS diode) sits right next to `J1` on `F.Cu` to keep surge inductance low. `U5` is a `TPS54360DDA` (`4.5 V` to `60 V` operating, `65 V` absolute max) paired with a `B360A` `60 V` catch diode (`D5`) and a `6 x 6 mm` `SWPA6045S` `8.2 uH / 5 A` inductor (`L1`) so `6S` ESC regenerative braking spikes have generous headroom.
+3. Plugging in USB Type-C (`J3`) powers `VCC_5V_LOGIC` through `D2` (`B5819W`) while `D3` blocks current from flowing backwards into the `+5V` buck output, `L1`, `+BATT`, a 5 V VTX, or the buzzer.
+4. Two independent `AP2112K-3.3` LDOs drop `VCC_5V_LOGIC` to `3.3 V`: `U6` feeds `STM32F405RGT6`, `W25Q128` flash, and `BMP280`, while `U8` feeds strictly `ICM-42688-P` (`U2`) so SPI flash writes and MCU switching noise stay off the gyro rail.
 
 ### 2. Signal flow in Betaflight
 
-- **IMU (`SPI1`, `U2`):** `ICM-42688-P` runs on `PA5/PA6/PA7` (`CS` on `PA4`, interrupt `INT1` on `PC4`) so the gyro loop runs independently of flash logging.
-- **Blackbox (`SPI2`, `U3`):** `W25Q128` logs flight data on `PB12..PB15` without sharing bandwidth with `SPI1`.
-- **Motors (`TIM3`, `J1`):** `PB0`, `PB1`, `PB5`, and `PB4` drive `M1` through `M4`.
-- **Telemetry and peripherals:** `UART1` talks MSP DisplayPort to the Digital HD VTX (`J2`), `UART2` takes ELRS/CRSF on top edge pads, `UART3` connects a GPS (`TX3`/`RX3`) alongside `I2C1` (`PB8`/`PB9`), `UART4_RX` (`PA1`) reads ESC telemetry from `J1`, and `UART6_RX` (`PC7`) reads SBUS/HDL from the VTX plug.
+- IMU (`SPI1`, `U2`): `ICM-42688-P` sits right-side up on `F.Cu` (`CW0_DEG`) on `PA5/PA6/PA7` (`CS` on `PA4`, `INT1` on `PC4`), with `PA15` (`TIM2_CH1`) wired to `CLKIN` through a `33 ohm` resistor (`R22`) for hardware clock sync.
+- Blackbox (`SPI2`, `U3`): `W25Q128` logs flight data on `PB12` to `PB15`.
+- Motors (`TIM3` and `TIM4`, `J1`): `M1` (`PB0`), `M2` (`PB1`), and `M3` (`PB5`) stay on `TIM3`, while `M4` moves to `PB6` (`TIM4_CH1`, DMA1 Stream 0) so `SPI2_TX` on DMA1 Stream 4 never collides with Bidirectional DShot telemetry.
+- Telemetry, inverted SBUS, and peripherals: `UART1` carries MSP DisplayPort to `J2`, `UART6_RX` (`PC7`) receives hardware-inverted SBUS from `J2` pin 6 through `2N7002` `Q2`, `UART2` takes ELRS/CRSF on `TP3`/`TP4`, `UART3` connects GPS beside `I2C1` (`PB8`/`PB9`), and `UART4_RX` (`PA1`) reads ESC telemetry from `J1`.
 
-## Why 4 layers instead of 2
+## Why Sig+Pwr / GND / GND / Sig+Pwr on 4 layers
 
-Trying to pack an LQFP-64 MCU, a switching buck converter, 2 JST connectors, USB-C, 3 sensors, and 19 edge solder pads into `30.5 x 30.5 mm` on 2 layers forces long detours and splits the ground return path. Going to 4 layers adds modest cost at low prototype runs while solving two real problems:
+In `rev 1.0`, placing active ICs on both sides forced `In2.Cu` to carry mixed power and signal lines next to `520` bottom-side traces, coupling switching noise across return paths and triggering double-sided PCBA tooling fees. `rev 1.1` consolidates all `80` SMT components onto `F.Cu` inside a `38.0 x 38.0 mm` outline (`30.5 x 30.5 mm` `4.0 mm` M3 grommet pattern):
 
-| Layer | Role on MiniF405-HD | Routed segments | Why it matters |
+| Layer | Role on MiniF405-HD rev 1.1 | Routed segments | Why it matters |
 |---|---|---:|---|
-| `F.Cu` (Top) | MCU (`U1`), 5V buck (`U5`, `L1`), USB-C (`J3`), ESC (`J1`), VTX (`J2`) | 383 | Keeps high-current buck switching and plugs on one face |
-| `In1.Cu` (Inner 1) | Solid unbroken `GND` plane | 0 | Zero cutting traces means short return currents and lower EMI into the gyro |
-| `In2.Cu` (Inner 2) | Inner power drops and cross-under signals | 164 | Lets UART, SPI, and power nets cross without slicing `In1.Cu` |
-| `B.Cu` (Bottom) | Gyro (`U2`), Baro (`U4`), Flash (`U3`), 3.3V LDO (`U6`), ESD (`U7`), TVS (`D1`), 19 pads | 520 | Places the gyro away from the buck inductor with direct GND via stitching |
+| `F.Cu` (Top) | All `80` SMT parts (`U1` to `U8`, `L1`, `J1` to `J3`, `20` pads) plus full-connect pours | `1098` + 4 pours | Keeps power loops short and makes assembly single-sided SMT |
+| `In1.Cu` (Inner 1) | Solid unbroken `GND` plane | `0` | Gives `F.Cu` ICs and SPI1 gyro traces an unbroken ground reference |
+| `In2.Cu` (Inner 2) | Second solid unbroken `GND` plane | `0` | Shields `B.Cu` cross-under traces and couples both planes via `69` GND vias |
+| `B.Cu` (Bottom) | Copper-only cross-under traces (`0` components) | `883` | Avoids bottom stencil/reflow setup fees at prototype runs |
 
-## Problems we hit and how we fixed them
+## Problems fixed from review to rev 1.1
 
-### Problem 1: Power tracks were too thin under default netclasses
-The initial autorouted pass used `0.14 mm` tracks on everything, including `+BATT`, `+5V`, and the buck switch node. Thin tracks add resistance, voltage drop, and heating if a 5 V peripheral or VTX pulls sustained current.
+### 1. 6S voltage headroom, inductor saturation, and TVS response
+`TPS54302` (`28 V` operating, `30 V` abs max) paired with a `4 x 4 mm` inductor and `SMBJ28A` (which clamps around `45 V`) left thin margin above a `25.2 V` 6S pack during ESC regenerative braking. Upgrading to `TPS54360DDA` (`60 V` / `65 V` abs max), `B360A`, and a `6 x 6 mm` `SWPA6045S` `8.2 uH / 5 A` inductor ensures `D1` (`SMBJ28A` beside `J1`) clamps well below the regulator ceiling without inductor saturation.
 
-**Fix:** Added explicit width rules in `scripts/generate_pcb.py` (`0.35 mm` on `+BATT`, `+5V`, `VTX_PWR`, and `Net-(U5-SW)`, and `0.25 mm` on `VBUS`) and re-ran DRC.
+### 2. Trace ampacity on buck power paths
+`0.35 mm` tracks carry roughly `0.5 A` for a `10 C` rise on 1 oz copper. `rev 1.1` locks wider `0.55` to `1.10 mm` switch pre-routes and places full-connect `F.Cu` copper pours across `+BATT`, `+5V`, `VTX_PWR`, and the switch node, plus enlarged `1.55 x 2.00 mm` `TP20`/`TP21` VTX pads (`1.25 x 1.85 mm` on all other edge pads) so an optional external `9 V` to `10 V` BEC can power high-draw HD VTX units cleanly.
 
-### Problem 2: Traces cutting through the inner ground plane
-Automated routing will happily use `In1.Cu` as just another signal layer, slicing up the ground plane right underneath the MCU and gyro.
+### 3. DMA1 Stream 4 collision on Motor 4 vs. Blackbox
+Putting `MOTOR4` on `PB4` (`TIM3_CH1`) shared DMA1 Stream 4 with `SPI2_TX`, forcing a choice between Bidirectional DShot and Blackbox logging. Moving `MOTOR4` to `PB6` (`TIM4_CH1`, DMA1 Stream 0) in both schematic and `config.h` resolves the conflict cleanly.
 
-**Fix:** Locked `In1.Cu` out of signal/power routing in the DSN export (`protect` / layer rule in `generate_pcb.py`) and added `39` direct `GND` vias. The final board has `0` routed segments on `In1.Cu`.
+### 4. Gyro power isolation, orientation, and clock input
+Sharing a single `3.3 V` LDO across MCU, flash, and gyro while bringing `3V3` out to an exposed SWD edge pad risked coupling noise or shorts into `U2`. `rev 1.1` gives `ICM-42688-P` its own `AP2112K-3.3` (`U8`), adds `PA15` `TIM2_CH1` `32 kHz` `CLKIN`, mounts `U2` right-side up on `F.Cu` (`CW0_DEG`), moves `BMP280` off the hot ESC-facing side, and removes the `3V3` SWD edge pad.
 
-### Problem 3: Legacy analog OSD cost too much space and money
-Keeping an `AT7456E` analog OSD IC meant fitting a 28-pin TSSOP chip, analog filters, and video sync passives onto an already crowded `20 x 20 mm` layout.
-
-**Fix:** Targeted modern Digital HD systems (DJI O3, Walksnail, HDZero) using `MSP DisplayPort` over `UART1` on a 6-pin JST-SH port (`J2`), with `JP1` selecting `VBAT` (default) or `+5V`.
-
-### Problem 4: Empty USB-C geometry in the 3D STEP file
-Early 3D renders and STEP exports showed bare pads where `J3` (USB-C) belonged because KiCad's default path did not resolve the connector STEP file.
-
-**Fix:** Updated the footprint 3D path to point directly to KiCad 10's installed `USB_C_Receptacle_GCT_USB4105-xx-A_16P_TopMnt_Horizontal.step` model and re-exported `fab/MiniF405_HD.step`.
-
-### Problem 5: Overlapping labels in the pinout guide
-Early versions of `06_pinout_diagram.png` had narrow side margins, shared vertical elbows on the left column, `U1` crossing `U5`, and the `JP1` jumper card covering component badges.
-
-**Fix:** Widened the canvas to `2720 x 1360` in `scripts/render_pinout.py`, gave each callout its own elbow spacing, routed `U1` out the upper-right, and placed `JP1` in the open top-right corner of the bottom panel so zero lines cross.
+### 5. Discrete SBUS inversion, USB back-feed, ESD, and buzzer protection
+Because STM32F405 UARTs cannot invert signals in hardware, `rev 1.1` inserts `2N7002` inverter `Q2` between `J2:6` (`VTX_SBUS`) and `UART6_RX` (`PC7`). Dual `B5819W` diodes (`D2`/`D3`) isolate `VCC_5V_LOGIC` from `+5V` so USB never back-feeds `+BATT`, `USBLC6-2SC6` (`U7`) sits directly behind `J3` on `F.Cu`, `BEEPER` moves off low-current backup pin `PC13` onto `PB3` with a `1N4148W` flyback diode (`D4`), and `VBAT_ADC` (`PC2`) gets `100 nF` cap `C25`.
 
 ## Verification results vs. remaining unknowns
 
 | Check | Status | Actual result on files in this repo |
 |---|---|---|
 | Schematic ERC (`kicad-cli sch erc --severity-all`) | Done | `0` errors, `0` warnings (`hardware/erc_report.json`) |
-| PCB DRC (`kicad-cli pcb drc --schematic-parity --severity-all`) | Done | `0` errors, `0` unconnected items, `4` silkscreen height/clearance warnings (`hardware/drc_report.json`) |
-| Fabrication export | Done | Gerbers, drill files, `56`-row BOM (`86` items), `66`-row CPL, and `MiniF405_HD.step` in `fab/` |
-| Betaflight firmware compile | Not done yet | Pin mapping exists in `firmware/MINIF405_HD/config.h`; needs clean build inside `betaflight` repo |
-| Physical bring-up and smoke test | Not done yet | Needs multimeter short check, current-limited bench PSU at 12 V to 25 V, and scope ripple measurement on `5V` and `3V3` |
-| Sensor, blackbox, and USB checks | Not done yet | Needs DFU boot button check, Configurator gyro orientation check (`CW0_DEG`), barometer response, and flash erase/read test |
-| Tethered hover and flight tests | Not done yet | Needs vibration spectrum analysis from Blackbox before untethered outdoor flight |
+| PCB DRC (`kicad-cli pcb drc --schematic-parity --severity-all`) | Done | `0` errors, `0` unconnected items, `134` warnings (`hardware/drc_report.json`) |
+| Fabrication export | Done | Gerbers, drill files, `64`-row BOM (`101` entries), `80`-row top-only CPL, and `5.6 MB` STEP in `fab/` |
+| Betaflight firmware compile | Not done yet | Target definition in `firmware/MINIF405_HD/config.h`; needs clean compile inside `betaflight` repo |
+| Physical bring-up and smoke test | Not done yet | Needs cold continuity check, `12 V` to `25 V` current-limited PSU check, and scope ripple measurement |
+| Sensor, DShot, and USB checks | Not done yet | Needs `DFU` boot check, `CW0_DEG` alignment check, Bidirectional DShot + Blackbox simultaneous test |
+| Tethered hover and flight tests | Not done yet | Needs Blackbox gyro FFT inspection before untethered flight |
 
 ## Bring-up plan when the first boards arrive
 
-Never power a new custom PCB directly from a LiPo battery. Follow this sequence on the bench first:
+Never power a custom flight controller straight from a LiPo pack. Run through these checks in order:
 
-1. **Cold resistance check:** Probe `+BATT` to `GND`, `+5V` to `GND`, and `+3V3` to `GND` with a multimeter before plugging anything in.
-2. **USB only first:** Plug into USB-C through a current-limited hub. Confirm `+5V` reads near `4.7 V` (after the `D2` Schottky drop) and `+3V3` reads `3.30 V`, hold `BOOT0` (`SW1`), and verify STM32 DFU enumeration.
-3. **Flash firmware and verify sensors:** Compile Betaflight with `MINIF405_HD/config.h`, flash over DFU, and check in Betaflight Configurator that `ICM-42688-P`, `BMP280`, and `W25Q128` initialize and the 3D model tilts cleanly in every axis.
-4. **Current-limited battery test:** Connect a `12 V` bench power supply set to `200 mA` current limit (or a smoke stopper) to `J1` (`+BATT`/`GND`) with no VTX or ESC motors spinning. Verify `U5` outputs `5.0 V` cleanly and check switching ripple on an oscilloscope.
-5. **Props-off ESC and receiver test:** Wire an ELRS receiver on `UART2` and a 4-in-1 ESC on `J1`, spin each motor in the Motor tab with propellers removed, and verify `VBAT` and current scaling.
-6. **Tethered hover and blackbox FFT check:** Conduct a short low hover over grass or a test stand, pull the Blackbox log from `W25Q128`, and inspect raw gyro noise before doing full PID/filter tuning or GPS flights.
+1. Cold resistance check: Probe `+BATT` to `GND`, `+5V` to `GND`, `VCC_5V_LOGIC` to `GND`, `+3V3` to `GND`, and `VCC_3V3_GYRO` to `GND` with a multimeter first.
+2. USB-only bench check: Plug USB-C into a current-limited hub. Confirm `VCC_5V_LOGIC` reads near `4.7 V`, `+5V` remains unpowered (verifying `D3` blocks reverse current), and both `U6` (`+3V3`) and `U8` (`VCC_3V3_GYRO`) regulate cleanly to `3.30 V`. Hold `SW1` (`BOOT0`) and confirm STM32 DFU enumeration.
+3. Firmware flash and sensor check: Compile Betaflight with `MINIF405_HD/config.h`, flash over DFU, and verify `ICM-42688-P` (`CW0_DEG`, `CLKIN`), `BMP280`, and `W25Q128` respond in Configurator.
+4. Current-limited battery check: Connect a `12 V` to `24 V` bench PSU (`200 mA` current limit) to `J1` (`+BATT`/`GND`) with no VTX or spinning motors. Verify `U5` holds `5.0 V` and measure switching ripple on `+5V` and `VCC_3V3_GYRO`.
+5. Props-off ESC, SBUS, and DShot + Blackbox check: Connect a 4-in-1 ESC on `J1`, spin `M1` to `M4` (`PB0`, `PB1`, `PB5`, `PB6`) with Bidirectional DShot enabled while recording a Blackbox log to `W25Q128`, and confirm zero DMA dropped frames.
+6. Tethered hover and Blackbox FFT: Run a short low hover over grass, pull the Blackbox log from `W25Q128`, and inspect raw gyro noise before tuning filters or flying untethered.

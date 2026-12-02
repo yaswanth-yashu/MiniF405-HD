@@ -44,7 +44,7 @@ def export_layer_png(layers: str, out_png: Path, title: str, subtitle: str, bw_t
 
     doc = pymupdf.open(str(TMP_PDF))
     mm_to_pt = 72.0 / 25.4
-    clip = pymupdf.Rect(83.2 * mm_to_pt, 83.2 * mm_to_pt, 116.8 * mm_to_pt, 116.8 * mm_to_pt)
+    clip = pymupdf.Rect(79.6 * mm_to_pt, 79.6 * mm_to_pt, 120.4 * mm_to_pt, 120.4 * mm_to_pt)
     pix = doc[0].get_pixmap(dpi=1350, clip=clip)
     doc.close()
     if TMP_PDF.exists():
@@ -91,37 +91,37 @@ def main() -> int:
     im1 = export_layer_png(
         "F.Cu,F.Silkscreen,Edge.Cuts",
         MEDIA_DIR / "layer_1_F_Cu_top.png",
-        "Layer 1 (F.Cu) — Top Copper & Silkscreen",
-        "STM32F405 MCU, TPS54302 5V/3A Buck + Inductor, JST-SH, USB-C | 0.35mm Power",
+        "Layer 1 (F.Cu) - Top Copper & Silkscreen (100% SMT)",
+        "STM32F405, TPS54360 60V Buck + Pour Zones, Dual 3.3V LDO, IMU, USB-C, JST-SH",
         bw_tint=(242, 92, 84),
     )
     im2 = export_layer_png(
         "In1.Cu,Edge.Cuts",
         MEDIA_DIR / "layer_2_In1_Cu_gnd.png",
-        "Layer 2 (In1.Cu) — Unbroken Solid GND Shield Plane",
-        "0 signal/power tracks cutting In1.Cu | 39 direct GND stitching vias",
+        "Layer 2 (In1.Cu) - Unbroken Solid GND Plane",
+        "0 signal/power tracks cutting In1.Cu | 69 direct GND stitching vias",
         bw_tint=(63, 185, 80),
     )
     im3 = export_layer_png(
         "In2.Cu,Edge.Cuts",
         MEDIA_DIR / "layer_3_In2_Cu_inner.png",
-        "Layer 3 (In2.Cu) — Inner Signal & Power Bus",
-        "0.35mm +BATT/+5V/VTX_PWR & protected inner signal routing",
+        "Layer 3 (In2.Cu) - Second Unbroken Solid GND Plane",
+        "Sig+Pwr / GND / GND / Sig+Pwr shields B.Cu traces and mirrors F.Cu return path",
         bw_tint=(240, 168, 60),
     )
     im4 = export_layer_png(
         "B.Cu,B.Silkscreen,Edge.Cuts",
         MEDIA_DIR / "layer_4_B_Cu_bottom.png",
-        "Layer 4 (B.Cu) — Bottom Copper (Mirrored / Bottom-Up View)",
-        "ICM-42688-P IMU, BMP280, 16MB Flash, AP2112K 3.3V LDO, ESD/TVS & Edge Pads",
+        "Layer 4 (B.Cu) - Bottom Copper Only (Mirrored, 0 Bottom Parts)",
+        "0 bottom SMT parts for low-cost single-sided PCBA | shielded cross-under traces",
         bw_tint=(79, 195, 247),
         mirror=True,
     )
     export_layer_png(
-        "F.Cu,In2.Cu,B.Cu,F.Silkscreen,Edge.Cuts",
+        "F.Cu,B.Cu,F.Silkscreen,Edge.Cuts",
         MEDIA_DIR / "02_pcb_2d_layout.png",
-        "MiniF405-HD — 4-Layer Routing Overview (Dark Canvas)",
-        "F.Cu (Red) + In2.Cu (Orange) + B.Cu (Blue) over solid In1.Cu GND | 0 DRC Errors",
+        "MiniF405-HD rev 1.1 - 4-Layer Routing Overview (Dark Canvas)",
+        "F.Cu (1098 segs + power pours) + B.Cu (883 segs) over dual solid GND | 0 DRC Errors",
         bw_tint=None,
     )
 

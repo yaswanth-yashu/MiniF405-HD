@@ -314,14 +314,15 @@
 
 <header>
   <div class="wrap">
-    <h1>MiniF405-HD Study Guide</h1>
+    <h1>MiniF405-HD Study Guide (rev 1.1)</h1>
     <p class="subtitle">
-      Open-source 20 x 20 mm (30.5 x 30.5 mm outline) drone flight controller designed in KiCad 10 for 2S to 6S Digital HD quads. Documented openly so anyone learning 4-layer PCB layout can inspect every decision, fix, and open test item.
+      Open-source 30.5 x 30.5 mm M3 mounted (38.0 x 38.0 mm outline, single-sided F.Cu SMT) drone flight controller designed in KiCad 10 for 2S to 6S Digital HD quads. Documented openly so anyone learning 4-layer PCB layout can inspect every decision, rev 1.1 hardware fix, and open test item.
     </p>
     <div class="badges">
       <span class="badge ok">Schematic ERC: 0 errors, 0 warnings</span>
       <span class="badge ok">PCB DRC: 0 errors, 0 unconnected</span>
-      <span class="badge ok">In1.Cu GND Plane: 0 cutting tracks</span>
+      <span class="badge ok">Dual GND Planes (In1 &amp; In2): 0 tracks</span>
+      <span class="badge ok">Single-Sided SMT: 80 Top / 0 Bottom</span>
       <span class="badge todo">Fabrication &amp; flight tests: pending hardware</span>
     </div>
     <div class="header-links">
@@ -350,28 +351,28 @@
   <section id="status">
     <h2>Where the project stands right now</h2>
     <p>
-      Most commercial 20 x 20 mm F405 flight controllers sell for 35 to 60 USD and still carry analog OSD hardware (<code>AT7456E</code>) that Digital HD quads never use. MiniF405-HD started as a build-to-learn KiCad 10 project using AI-assisted generation and step-by-step layer review to target roughly 8 to 10 USD in parts and 4-layer PCB cost. The CAD files, ERC/DRC checks, and fabrication outputs are done, while physical bring-up starts once the first boards are ordered.
+      Most commercial F405 flight controllers sell for 35 to 60 USD and still carry analog OSD hardware (<code>AT7456E</code>) that Digital HD quads never use. MiniF405-HD (rev 1.1) is a KiCad 10 build shaped by AI-assisted scripting and hands-on engineering review, consolidating all 80 SMT components onto one board face to cut prototype assembly overhead. CAD files, ERC/DRC checks, and fabrication outputs are complete, while physical bring-up starts once the first boards are ordered.
     </p>
     <div class="grid-2">
       <div class="card">
         <span class="tag done">Done in CAD and software config</span>
         <ul>
-          <li>KiCad 10 schematic (90 parts, 81 nets) with <code>0</code> ERC errors or warnings.</li>
-          <li>4-layer PCB layout (<code>30.5 x 30.5 mm</code>, 4-mil rules) with <code>0</code> DRC errors, <code>0</code> unconnected items, and 4 minor silkscreen warnings.</li>
-          <li>High-current netclasses enforced: <code>0.35 mm</code> on <code>+BATT</code>, <code>+5V</code>, <code>VTX_PWR</code>, and buck switch node <code>U5-SW</code>; <code>0.25 mm</code> on <code>VBUS</code>.</li>
-          <li>Unbroken inner <code>In1.Cu</code> ground plane (<code>0</code> routed tracks) stitched with <code>39</code> direct GND vias.</li>
-          <li>Full export in <code>fab/</code>: Gerbers, drill files, 56-row grouped BOM, 66-part CPL, and 3D STEP model.</li>
-          <li>Betaflight 4.5+ unified target header in <code>firmware/MINIF405_HD/config.h</code>.</li>
+          <li>KiCad 10 schematic (<code>105</code> parts, <code>89</code> nets) with <code>0</code> ERC errors or warnings.</li>
+          <li>4-layer single-sided SMT PCB (<code>38.0 x 38.0 mm</code>, <code>4.0 mm</code> M3 grommet holes on <code>30.5 x 30.5 mm</code>) with <code>0</code> DRC errors and <code>0</code> unconnected items.</li>
+          <li><code>60 V</code> rated <code>TPS54360DDA</code> buck with <code>6 x 6 mm</code> <code>SWPA6045S</code> inductor, <code>B360A</code> diode, <code>SMBJ28A</code> TVS beside <code>J1</code>, and full-connect <code>F.Cu</code> copper pours on power rails.</li>
+          <li>Dual unbroken inner ground planes on <code>In1.Cu</code> and <code>In2.Cu</code> (<code>Sig+Pwr / GND / GND / Sig+Pwr</code>, <code>69</code> direct GND vias).</li>
+          <li>Full export in <code>fab/</code>: Gerbers, drill files, <code>64</code>-row grouped BOM (<code>101</code> entries excl. holes), <code>80</code>-part top-only CPL, and <code>5.6 MB</code> 3D STEP model.</li>
+          <li>Betaflight 4.5+ unified target header in <code>firmware/MINIF405_HD/config.h</code> (<code>PB6</code> Motor 4, <code>PB3</code> Beeper, <code>PA15</code> <code>CLKIN</code>, <code>CW0_DEG</code>).</li>
         </ul>
       </div>
       <div class="card">
         <span class="tag pending">Not done yet (requires real boards)</span>
         <ul>
-          <li>Ordering fabricated 4-layer PCBs and SMT assembly from a board house.</li>
+          <li>Ordering fabricated 4-layer PCBs and single-sided SMT assembly from a board house.</li>
           <li>Cold resistance check and smoke-stopper bench power test.</li>
-          <li>Measuring <code>5.0 V</code> buck ripple and <code>3.3 V</code> LDO stability on an oscilloscope under load.</li>
-          <li>Compiling and flashing Betaflight <code>MINIF405_HD</code> over USB DFU and checking sensor initialization.</li>
-          <li>Motor direction test with props off and Blackbox gyro FFT noise inspection.</li>
+          <li>Measuring <code>5.0 V</code> buck ripple and dual <code>3.3 V</code> LDO stability on an oscilloscope under load.</li>
+          <li>Compiling and flashing Betaflight <code>MINIF405_HD</code> over USB DFU and checking <code>ICM-42688-P</code>, <code>BMP280</code>, and <code>W25Q128</code> detection.</li>
+          <li>Simultaneous Bidirectional DShot + Blackbox logging test and motor spin checks with props off.</li>
           <li>Tethered hover tuning and outdoor flight testing.</li>
         </ul>
       </div>
@@ -381,47 +382,45 @@
   <section id="how-it-works">
     <h2>How the board works</h2>
     <p>
-      The flight controller samples the 6-axis gyro over SPI, computes PID motor outputs in the STM32F405 MCU, logs flight data to NOR flash, and sends motor commands over an 8-pin harness to a 4-in-1 ESC.
+      The flight controller samples the top-mounted 6-axis gyro over SPI with hardware clock sync, runs PID control in the STM32F405 MCU, logs flight data to 16 MB flash, and outputs DShot motor commands through an 8-pin harness to a 4-in-1 ESC.
     </p>
 
     <div class="grid-2">
       <div class="card">
-        <h3>Power tree (2S to 6S down to 3.3 V)</h3>
+        <h3>Power tree (2S to 6S down to dual 3.3 V rails)</h3>
         <pre>J1 Pin 1 (+BATT, 6.5V to 26V)
-  ├── D1 (SMBJ28A TVS clamps spikes above 28V)
-  ├── 100k / 10k divider -> PC2 (11:1 VBAT ADC)
-  ├── JP1 jumper -> J2 Pin 1 (VTX_PWR: VBAT or +5V)
-  └── U5 (TPS54302) + L1 (10uH) -> +5V rail (up to 3A)
-        ├── D2 (B5819W) &lt;- USB-C VBUS (5V bench power)
-        ├── Receiver (UART2), GPS (UART3), LEDs, Buzzer
-        └── U6 (AP2112K-3.3 LDO) -> +3V3 rail (600mA)
-              ├── U1 STM32F405RGT6 (VDD + filtered VDDA)
-              ├── U2 ICM-42688-P IMU
-              ├── U3 W25Q128 16MB Blackbox Flash
-              └── U4 BMP280 Barometer</pre>
+  ├── D1 (SMBJ28A TVS beside J1 clamps ESC inductive spikes)
+  ├── 100k / 10k divider + 100nF C25 -> PC2 (11:1 VBAT ADC)
+  ├── JP1 jumper -> J2 Pin 1 &amp; TP20 (VBAT, +5V, or external 9-10V BEC)
+  └── U5 (TPS54360DDA 60V) + D5 (B360A) + L1 (8.2uH/5A) -> +5V rail
+        ├── D3 (B5819W) --+
+        |                 +-> VCC_5V_LOGIC &lt;- D2 (B5819W) &lt;- USB-C VBUS
+        ├── Buzzer, LED Strip, Aux/GPS 5V
+        ├── U6 (AP2112K-3.3) -> +3V3 (U1 MCU, U3 W25Q128, U4 BMP280)
+        └── U8 (AP2112K-3.3) -> VCC_3V3_GYRO (strictly U2 ICM-42688-P)</pre>
       </div>
       <div class="card">
-        <h3>Why Digital HD only (no analog OSD chip)</h3>
+        <h3>Why Digital HD only and single-sided SMT</h3>
         <p>
-          Classic analog flight controllers include an <code>AT7456E</code> OSD IC, a crystal or sync buffer, and analog video passives. On a <code>20 x 20 mm</code> board, that chip takes valuable routing area near the MCU and adds roughly $2.50 to $4.00 per board.
+          Classic analog flight controllers include an <code>AT7456E</code> OSD IC, sync buffer, and analog video passives. Dropping analog OSD frees MCU pins and board area for clean isolated power rails and a 6-pin JST-SH Digital HD plug (<code>J2</code>) carrying MSP DisplayPort on <code>UART1</code> plus hardware-inverted SBUS (<code>Q2</code>) on <code>UART6_RX</code>.
         </p>
         <p>
-          MiniF405-HD replaces analog OSD with a standard 6-pin JST-SH Digital HD plug (<code>J2</code>) wired for MSP DisplayPort on <code>UART1</code> plus an SBUS/HDL line on <code>UART6_RX</code>. That suits DJI O3, Caddx Vista, Walksnail, and HDZero setups.
+          Expanding the outline from <code>30.5 x 30.5 mm</code> to <code>38.0 x 38.0 mm</code> with <code>4.0 mm</code> silicone-grommet mounting holes lets all <code>80</code> active and passive components fit on <code>F.Cu</code> alone, eliminating bottom-side PCBA stencil and reflow fees.
         </p>
         <p>
-          Thick XT30/XT60 battery wires solder directly to the 4-in-1 ESC, not to this flight controller. Only regulated logic power, VTX power, telemetry, and four motor signals pass through <code>J1</code>.
+          Thick XT30/XT60 battery wires solder directly to the 4-in-1 ESC. Larger <code>1.55 x 2.00 mm</code> pads (<code>TP20</code>/<code>TP21</code>) also accept an external clean 9 to 10 V BEC feed for high-draw HD VTX units.
         </p>
       </div>
     </div>
 
     <div class="grid-2" style="margin-top: 1rem;">
       <figure>
-        <img class="zoomable" src="assets/03_pcb_3d_top.png" alt="3D top render showing STM32F405, TPS54302 buck, USB-C, and JST-SH plugs">
-        <figcaption>Top side (F.Cu): STM32F405RGT6, TPS54302 5V/3A buck with 10uH inductor on the left, USB-C on the right, VTX and ESC headers top and bottom. Click any image to zoom.</figcaption>
+        <img class="zoomable" src="assets/03_pcb_3d_top.png" alt="3D top render showing all 80 rev 1.1 SMT components on F.Cu">
+        <figcaption>Top side (F.Cu): All 80 components sit on one face, including STM32F405RGT6, TPS54360 60V buck with 6x6 mm L1 inductor, dual AP2112K LDOs, top-side ICM-42688-P, BMP280, W25Q128, discrete SBUS inverter, and inline USB ESD. Click any image to zoom.</figcaption>
       </figure>
       <figure>
-        <img class="zoomable" src="assets/05_pcb_3d_bottom.png" alt="3D bottom render showing ICM-42688-P gyro, W25Q128 flash, BMP280 barometer, and solder pads">
-        <figcaption>Bottom side (B.Cu): ICM-42688-P gyro, W25Q128 flash, BMP280 barometer, AP2112K 3.3 V LDO, USB ESD, SMBJ28A TVS diode, BOOT0 button, JP1 jumper, and 19 edge solder pads.</figcaption>
+        <img class="zoomable" src="assets/05_pcb_3d_bottom.png" alt="3D bottom render showing clean copper-only B.Cu with zero components">
+        <figcaption>Bottom side (B.Cu): Copper-only cross-under traces (0 bottom SMT components) shielded above by unbroken In2.Cu ground copper.</figcaption>
       </figure>
     </div>
   </section>
@@ -429,13 +428,13 @@
   <section id="pinout">
     <h2>Pinout, wiring, and STM32F405 map</h2>
     <figure style="margin-bottom: 1.25rem;">
-      <img class="zoomable" src="assets/06_pinout_diagram.png" alt="MiniF405-HD complete top and bottom pinout diagram">
-      <figcaption>Full top and bottom pinout reference, including the JP1 voltage jumper rule (default VBAT; cut center-right trace and bridge left for 5V VTX).</figcaption>
+      <img class="zoomable" src="assets/06_pinout_diagram.png" alt="MiniF405-HD rev 1.1 connectors, edge pads, and component placement diagram">
+      <figcaption>Full rev 1.1 connector, edge-pad, and component map, including JP1 VTX power selection (default VBAT, bridge left for 5V, or cut open and feed external BEC via TP20/TP21).</figcaption>
     </figure>
 
     <div class="search-row">
       <div class="filter-tabs" role="tablist" aria-label="Filter pin allocation">
-        <button class="tab-btn active" data-cat="all">All pins (35)</button>
+        <button class="tab-btn active" data-cat="all">All pins (36)</button>
         <button class="tab-btn" data-cat="motor">Motors &amp; sensors</button>
         <button class="tab-btn" data-cat="uart">UARTs (VTX / RX / GPS)</button>
         <button class="tab-btn" data-cat="power">Power, USB &amp; debug</button>
@@ -466,70 +465,70 @@
     </p>
 
     <div class="layer-tabs" role="tablist" aria-label="Select PCB layer view">
-      <button class="tab-btn active" data-layer="kicad">KiCad 10 Editor</button>
+      <button class="tab-btn active" data-layer="kicad">Combined Layout</button>
       <button class="tab-btn" data-layer="grid">2x2 All layers</button>
-      <button class="tab-btn" data-layer="combined">Combined 2D SVG</button>
-      <button class="tab-btn" data-layer="fcu">Layer 1: F.Cu (Top)</button>
+      <button class="tab-btn" data-layer="combined">Dark 2D Composite</button>
+      <button class="tab-btn" data-layer="fcu">Layer 1: F.Cu (Top SMT)</button>
       <button class="tab-btn" data-layer="in1">Layer 2: In1.Cu (Solid GND)</button>
-      <button class="tab-btn" data-layer="in2">Layer 3: In2.Cu (Inner Power/Sig)</button>
-      <button class="tab-btn" data-layer="bcu">Layer 4: B.Cu (Bottom)</button>
+      <button class="tab-btn" data-layer="in2">Layer 3: In2.Cu (Solid GND)</button>
+      <button class="tab-btn" data-layer="bcu">Layer 4: B.Cu (Bottom Copper)</button>
     </div>
 
     <div class="layer-stage">
       <figure style="margin-top: 0;">
-        <img id="layerImg" class="zoomable" src="assets/07_kicad_pcb_editor.png" alt="Final 4-layer PCB in KiCad 10 PCB Editor">
+        <img id="layerImg" class="zoomable" src="assets/07_kicad_pcb_editor.png" alt="Final rev 1.1 4-layer PCB composite layout">
       </figure>
       <div class="card" id="layerInfo">
-        <h3>Final layout in KiCad 10 PCB Editor</h3>
-        <p>Live 4-layer board opened in KiCad 10 (<code>1067</code> routed segments, <code>129</code> vias, <code>39</code> GND stitching vias inside <code>30.5 x 30.5 mm</code>).</p>
+        <h3>Final rev 1.1 4-layer layout</h3>
+        <p>Complete 4-layer board in KiCad 10 (<code>1981</code> routed segments, <code>262</code> vias including <code>69</code> direct GND stitching vias inside <code>38.0 x 38.0 mm</code>).</p>
         <ul>
-          <li><strong>F.Cu (Red):</strong> 383 segments. MCU, 5 V buck stage, USB-C, J1, and J2.</li>
-          <li><strong>In1.Cu (Green Zone):</strong> 0 cutting tracks. Solid GND reference plane.</li>
-          <li><strong>In2.Cu (Orange):</strong> 164 segments. Cross-unders and <code>0.35 mm</code> inner power runs.</li>
-          <li><strong>B.Cu (Blue):</strong> 520 segments. Sensors, flash, LDO, TVS, and 19 edge solder pads.</li>
+          <li>F.Cu (Red): 1098 segments plus 4 full-connect power pours. All 80 SMT components sit on F.Cu.</li>
+          <li>In1.Cu (Green Zone): 0 cutting tracks. Solid unbroken GND reference plane under F.Cu.</li>
+          <li>In2.Cu (Orange Zone): 0 cutting tracks. Second unbroken GND plane shielding B.Cu traces.</li>
+          <li>B.Cu (Blue): 883 copper-only cross-under segments (0 bottom SMT components).</li>
         </ul>
       </div>
     </div>
   </section>
 
   <section id="lessons">
-    <h2>What we ran into and fixed</h2>
+    <h2>What we ran into and fixed in rev 1.1</h2>
     <p>
-      These are the concrete design mistakes and layout bottlenecks caught before sending files to fabrication.
+      These engineering review findings drove the upgrade from rev 1.0 to rev 1.1 before releasing fabrication outputs.
     </p>
 
     <div class="fix-item">
-      <h3>1. Autorouted power tracks were far too narrow</h3>
+      <h3>1. 6S buck margin, inductor saturation, and copper pours</h3>
       <p>
-        The early pass routed every net at the <code>0.14 mm</code> default signal width, including battery input and the 5 V rail. On real hardware that causes excessive voltage drop and heating under a 5 V receiver, GPS, and LED strip load. We added explicit KiCad netclasses so <code>+BATT</code>, <code>+5V</code>, <code>VTX_PWR</code>, and the buck switch node <code>Net-(U5-SW)</code> run at <code>0.35 mm</code>, and USB <code>VBUS</code> runs at <code>0.25 mm</code>.
+        A 28 V rated <code>TPS54302</code> with a 4 x 4 mm inductor and 0.35 mm power tracks had minimal margin above 25.2 V regenerative ESC spikes and risked early inductor saturation. Rev 1.1 upgrades to <code>TPS54360DDA</code> (60 V operating, 65 V abs max), a <code>B360A</code> Schottky diode, and a 6 x 6 mm <code>SWPA6045S</code> 8.2 uH / 5 A inductor, with locked 0.55 to 1.10 mm switch pre-routes and full-connect <code>F.Cu</code> copper pours.
       </p>
     </div>
 
     <div class="fix-item">
-      <h3>2. Signal traces slicing through the inner ground plane</h3>
+      <h3>2. DMA1 Stream 4 collision between Motor 4 and Blackbox</h3>
       <p>
-        Left unconstrained, FreeRouting dropped traces onto <code>In1.Cu</code> right underneath the MCU and gyro, breaking the return path. Blocking routing on <code>In1.Cu</code> inside the DSN setup and stitching zones with <code>39</code> GND vias kept <code>In1.Cu</code> at zero routed tracks.
+        <code>PB4</code> (<code>TIM3_CH1</code>) shared DMA1 Stream 4 with <code>SPI2_TX</code> (<code>W25Q128</code>), breaking simultaneous Bidirectional DShot and Blackbox logging. Motor 4 now uses <code>PB6</code> (<code>TIM4_CH1</code>, DMA1 Stream 0).
       </p>
     </div>
 
     <div class="fix-item">
-      <h3>3. Legacy analog OSD did not fit cost or area goals</h3>
+      <h3>3. Dedicated gyro 3.3 V LDO, clock input, and orientation</h3>
       <p>
-        Fitting an <code>AT7456E</code> OSD chip and video support passives on <code>20 x 20 mm</code> drove BOM cost up and crowded SPI lines. Moving solely to a 6-pin Digital HD connector (<code>J2</code>) saved ~$3 per board and cleared space around <code>U1</code>.
+        Rev 1.1 isolates <code>ICM-42688-P</code> onto its own <code>AP2112K-3.3</code> regulator (<code>U8</code>) separate from the MCU/flash/baro rail (<code>U6</code>), wires <code>PA15</code> (<code>TIM2_CH1</code>) to gyro <code>CLKIN</code> through a 33 ohm resistor, moves the gyro top-side (<code>CW0_DEG</code> alignment), and removes the exposed <code>3V3</code> SWD pad.
       </p>
     </div>
 
     <div class="fix-item">
-      <h3>4. USB-C 3D STEP model exported empty pads</h3>
+      <h3>4. Discrete SBUS inverter, USB anti-backfeed, and inline ESD</h3>
       <p>
-        Early mechanical exports missed the USB-C housing because KiCad could not find the 3D package path. Linking KiCad 10's installed GCT <code>USB4105</code> STEP file fixed both 3D renders and mechanical assembly exports (<code>fab/MiniF405_HD.step</code>).
+        STM32F405 UARTs lack built-in hardware inversion, so <code>Q2</code> (<code>2N7002</code>) now inverts <code>J2</code> pin 6 into <code>UART6_RX</code>. Dual <code>B5819W</code> diodes (<code>D2</code>/<code>D3</code>) isolate bench USB power on <code>VCC_5V_LOGIC</code> from <code>+5V</code> and <code>+BATT</code>, and <code>USBLC6-2SC6</code> moves onto <code>F.Cu</code> inline behind USB-C (<code>J3</code>).
       </p>
     </div>
 
     <div class="fix-item">
-      <h3>5. Cramped and overlapping pinout documentation</h3>
+      <h3>5. Single-sided SMT, dual solid GND planes, grommets, and pad strength</h3>
       <p>
-        The first pinout graphic stacked badges over <code>U7</code>, <code>U3</code>, and <code>U2</code>, clipped the right panel border, and crossed the <code>U1</code> MCU line over the buck stage. Expanding the diagram to <code>2720 x 1360</code>, staggering outside elbows, routing <code>U1</code> out the upper-right, and placing the <code>JP1</code> jumper guide in the open top-right eliminated every crossing.
+        Consolidating all 80 SMT parts onto <code>F.Cu</code> inside <code>38.0 x 38.0 mm</code> drops double-sided PCBA tooling costs, unlocks a clean <code>Sig+Pwr / GND / GND / Sig+Pwr</code> stackup, enlarges mounting holes to <code>4.0 mm</code> for M3 grommets, moves <code>BMP280</code> away from bottom ESC heat, adds a flyback diode (<code>D4</code>) on <code>PB3</code> beeper plus <code>100 nF</code> cap (<code>C25</code>) on <code>VBAT_ADC</code>, and enlarges edge pads to <code>1.25 x 1.85 mm</code> (<code>1.55 x 2.00 mm</code> on <code>TP20</code>/<code>TP21</code>).
       </p>
     </div>
   </section>
@@ -540,20 +539,20 @@
       Hardware verification only counts when tested on physical silicon. Once the prototype batch is fabricated, these steps check power safety, sensor behavior, and flight stability in order:
     </p>
     <ol>
-      <li><strong>Cold continuity test:</strong> Check resistance across <code>+BATT/GND</code>, <code>+5V/GND</code>, and <code>+3V3/GND</code> with a multimeter before applying power.</li>
-      <li><strong>USB-only bring-up:</strong> Plug USB-C into a powered hub with current monitoring. Verify <code>~4.7 V</code> on <code>+5V</code> and <code>3.30 V</code> on <code>+3V3</code>, then hold <code>SW1</code> (<code>BOOT0</code>) to verify STM32 DFU mode.</li>
-      <li><strong>Firmware compile and flash:</strong> Build Betaflight using <code>firmware/MINIF405_HD/config.h</code>, flash via DFU, and verify gyro tilt alignment (<code>CW0_DEG</code>), BMP280 pressure, and W25Q128 Blackbox detection.</li>
-      <li><strong>Current-limited battery test:</strong> Power <code>J1</code> from a bench supply set to <code>12 V</code> with a <code>200 mA</code> limit, then inspect <code>5 V</code> buck switching ripple and <code>3.3 V</code> noise on an oscilloscope.</li>
-      <li><strong>Props-off ESC and receiver verification:</strong> Bind ELRS/CRSF on <code>UART2</code>, verify each motor output on <code>M1</code> through <code>M4</code> in Betaflight Motor tab, and check <code>11:1</code> VBAT ADC calibration.</li>
-      <li><strong>Tethered hover and Blackbox FFT:</strong> Run a short hover over soft ground or a test rig, pull the Blackbox log from flash, and check gyro frequency peaks before full PID/notch tuning.</li>
+      <li>Cold continuity check: Verify resistance across <code>+BATT/GND</code>, <code>+5V/GND</code>, <code>VCC_5V_LOGIC/GND</code>, <code>+3V3/GND</code>, and <code>VCC_3V3_GYRO/GND</code> before applying power.</li>
+      <li>USB-only bring-up: Plug USB-C into a current-limited hub. Confirm <code>~4.7 V</code> on <code>VCC_5V_LOGIC</code>, verify <code>+5V</code> stays unpowered (confirming <code>D3</code> blocks reverse current), check <code>3.30 V</code> on both <code>U6</code> and <code>U8</code>, and test <code>SW1</code> (<code>BOOT0</code>) DFU mode.</li>
+      <li>Firmware compile and flash: Build Betaflight using <code>firmware/MINIF405_HD/config.h</code>, flash via DFU, and verify gyro alignment (<code>CW0_DEG</code>), <code>CLKIN</code>, BMP280 pressure, and W25Q128 detection.</li>
+      <li>Current-limited battery check: Power <code>J1</code> from a <code>12 V</code> to <code>24 V</code> supply with a <code>200 mA</code> limit and measure buck ripple and gyro LDO noise on an oscilloscope.</li>
+      <li>Props-off ESC, SBUS, and DShot + Blackbox check: Test ELRS on <code>UART2</code>, HD SBUS inversion on <code>UART6_RX</code>, and Bidirectional DShot on <code>PB0/PB1/PB5/PB6</code> while logging Blackbox frames to <code>W25Q128</code>.</li>
+      <li>Tethered hover and Blackbox FFT: Run a short low hover over grass, pull the Blackbox log from flash, and check gyro frequency peaks before full PID/notch tuning.</li>
     </ol>
   </section>
 
   <section id="files">
     <h2>Schematic, fabrication files, and source</h2>
     <figure style="margin-bottom: 1.15rem;">
-      <img class="zoomable" style="background: #ffffff;" src="assets/01_schematic.png?v=2" alt="Complete MiniF405-HD KiCad 10 schematic">
-      <figcaption>Full schematic capture (90 parts, 81 nets, 0 ERC errors/warnings). Click to open full size.</figcaption>
+      <img class="zoomable" style="background: #ffffff;" src="assets/01_schematic.png" alt="Complete MiniF405-HD rev 1.1 KiCad 10 schematic">
+      <figcaption>Full rev 1.1 schematic capture (105 parts, 89 nets, 0 ERC errors/warnings). Click to open full size.</figcaption>
     </figure>
     <div class="table-wrap">
       <table>
@@ -568,9 +567,9 @@
           <tr><td><a href="https://github.com/yaswanth-yashu/MiniF405-HD/blob/main/hardware/MiniF405_HD.kicad_sch" target="_blank" rel="noopener"><code>hardware/MiniF405_HD.kicad_sch</code></a></td><td>Schematic source (0 ERC errors in <code>erc_report.json</code>)</td></tr>
           <tr><td><a href="https://github.com/yaswanth-yashu/MiniF405-HD/blob/main/hardware/MiniF405_HD.kicad_pcb" target="_blank" rel="noopener"><code>hardware/MiniF405_HD.kicad_pcb</code></a></td><td>4-layer routed PCB (0 DRC errors in <code>drc_report.json</code>)</td></tr>
           <tr><td><a href="https://github.com/yaswanth-yashu/MiniF405-HD/blob/main/fab/MiniF405_HD_gerbers.zip" target="_blank" rel="noopener"><code>fab/MiniF405_HD_gerbers.zip</code></a></td><td>4-layer Gerber and Excellon drill archive ready for fabrication</td></tr>
-          <tr><td><a href="https://github.com/yaswanth-yashu/MiniF405-HD/blob/main/fab/MiniF405_HD_BOM.csv" target="_blank" rel="noopener"><code>fab/MiniF405_HD_BOM.csv</code></a></td><td>56-row grouped BOM (86 total entries including test pads and JP1)</td></tr>
-          <tr><td><a href="https://github.com/yaswanth-yashu/MiniF405-HD/blob/main/fab/MiniF405_HD_CPL.csv" target="_blank" rel="noopener"><code>fab/MiniF405_HD_CPL.csv</code></a></td><td>Top and bottom SMT pick-and-place coordinates (66 parts)</td></tr>
-          <tr><td><a href="https://github.com/yaswanth-yashu/MiniF405-HD/blob/main/fab/MiniF405_HD.step" target="_blank" rel="noopener"><code>fab/MiniF405_HD.step</code></a></td><td>3D STEP mechanical assembly with connectors and ICs</td></tr>
+          <tr><td><a href="https://github.com/yaswanth-yashu/MiniF405-HD/blob/main/fab/MiniF405_HD_BOM.csv" target="_blank" rel="noopener"><code>fab/MiniF405_HD_BOM.csv</code></a></td><td>64-row grouped BOM (101 total entries excluding mounting holes)</td></tr>
+          <tr><td><a href="https://github.com/yaswanth-yashu/MiniF405-HD/blob/main/fab/MiniF405_HD_CPL.csv" target="_blank" rel="noopener"><code>fab/MiniF405_HD_CPL.csv</code></a></td><td>Single-sided F.Cu SMT pick-and-place coordinates (80 top, 0 bottom)</td></tr>
+          <tr><td><a href="https://github.com/yaswanth-yashu/MiniF405-HD/blob/main/fab/MiniF405_HD.step" target="_blank" rel="noopener"><code>fab/MiniF405_HD.step</code></a></td><td>3D STEP mechanical assembly (5.6 MB, with GCT USB4105 &amp; HTSOP-8)</td></tr>
           <tr><td><a href="https://github.com/yaswanth-yashu/MiniF405-HD/blob/main/firmware/MINIF405_HD/config.h" target="_blank" rel="noopener"><code>firmware/MINIF405_HD/config.h</code></a></td><td>Betaflight 4.5+ target pin and timer definition (untested on hardware)</td></tr>
           <tr><td><a href="https://github.com/yaswanth-yashu/MiniF405-HD/tree/main/scripts" target="_blank" rel="noopener"><code>scripts/</code></a></td><td>Deterministic Python generators for schematic, PCB, layers, and pinout</td></tr>
         </tbody>
@@ -606,12 +605,13 @@
     ["Motor 1", "MOTOR1", "PB0", 26, "TIM3_CH3 -> ESC J1 Pin 3", "motor"],
     ["Motor 2", "MOTOR2", "PB1", 27, "TIM3_CH4 -> ESC J1 Pin 4", "motor"],
     ["Motor 3", "MOTOR3", "PB5", 57, "TIM3_CH2 -> ESC J1 Pin 5", "motor"],
-    ["Motor 4", "MOTOR4", "PB4", 56, "TIM3_CH1 -> ESC J1 Pin 6", "motor"],
-    ["Gyro SPI1 SCK", "SPI1_SCK", "PA5", 21, "ICM-42688-P Pin 13", "motor"],
+    ["Motor 4", "MOTOR4", "PB6", 58, "TIM4_CH1 (DMA1 Str 0) -> ESC J1 Pin 6", "motor"],
+    ["Gyro SPI1 SCK", "SPI1_SCK", "PA5", 21, "ICM-42688-P Pin 13 (F.Cu CW0_DEG)", "motor"],
     ["Gyro SPI1 MISO", "SPI1_MISO", "PA6", 22, "ICM-42688-P Pin 1", "motor"],
     ["Gyro SPI1 MOSI", "SPI1_MOSI", "PA7", 23, "ICM-42688-P Pin 14", "motor"],
     ["Gyro CS", "GYRO_CS", "PA4", 20, "10k pull-up -> ICM-42688-P Pin 12", "motor"],
     ["Gyro INT1", "GYRO_INT", "PC4", 24, "EXTI4 -> ICM-42688-P Pin 4", "motor"],
+    ["Gyro CLKIN", "PA15_TIM2", "PA15", 50, "TIM2_CH1 32 kHz via 33R R22 -> ICM-42688-P Pin 9", "motor"],
     ["Flash SPI2 SCK", "SPI2_SCK", "PB13", 34, "W25Q128JVSIQ Pin 6", "motor"],
     ["Flash SPI2 MISO", "SPI2_MISO", "PB14", 35, "W25Q128JVSIQ Pin 2", "motor"],
     ["Flash SPI2 MOSI", "SPI2_MOSI", "PB15", 36, "W25Q128JVSIQ Pin 5", "motor"],
@@ -626,17 +626,17 @@
     ["GPS RX3", "UART3_RX", "PB11", 30, "GPS pad TP8", "uart"],
     ["ESC Telem RX4", "UART4_RX", "PA1", 15, "ESC telemetry -> J1 Pin 8", "uart"],
     ["Spare TX4", "UART4_TX", "PA0", 14, "Aux solder pad TP14", "uart"],
-    ["HD VTX SBUS RX6", "UART6_RX", "PC7", 38, "VTX HDL/SBUS -> J2 Pin 6", "uart"],
+    ["HD VTX SBUS RX6", "UART6_RX", "PC7", 38, "Discrete 2N7002 inverter Q2 <- J2 Pin 6", "uart"],
     ["Spare TX6", "UART6_TX", "PC6", 37, "Aux solder pad TP15", "uart"],
-    ["VBAT ADC", "VBAT_ADC", "PC2", 10, "100k / 10k divider (11:1 scale)", "power"],
+    ["VBAT ADC", "VBAT_ADC", "PC2", 10, "100k / 10k divider (11:1) + 100nF C25", "power"],
     ["Current ADC", "CURR_ADC", "PC1", 9, "1k + 100nF RC -> J1 Pin 7", "power"],
     ["LED Strip", "LED_STRIP", "PA8", 41, "TIM1_CH1 -> WS2812 pad TP13", "power"],
     ["Status LED", "LED0", "PC3", 11, "Blue status LED (LED1)", "power"],
-    ["Beeper Gate", "BEEPER", "PC13", 2, "Drives 2N7002 N-MOSFET -> TP12 (BZ-)", "power"],
-    ["USB OTG D- / D+", "USB_DM / DP", "PA11 / PA12", "44 / 45", "USBLC6-2SC6 ESD -> J3 Type-C", "power"],
+    ["Beeper Gate", "BEEPER", "PB3", 55, "Active HIGH -> 2N7002 Q1 + 1N4148W D4 -> TP12", "power"],
+    ["USB OTG D- / D+", "USB_DM / DP", "PA11 / PA12", "44 / 45", "Inline F.Cu USBLC6-2SC6 -> J3 Type-C", "power"],
     ["USB Detect", "USB_DETECT", "PC5", 25, "10k / 20k divider from VBUS", "power"],
     ["8 MHz Crystal", "OSC_IN / OUT", "PH0 / PH1", "5 / 6", "HSE crystal + two 18pF caps", "power"],
-    ["SWD Debug", "SWDIO / SWCLK", "PA13 / PA14", "46 / 49", "Test pads TP18 / TP19", "power"],
+    ["SWD Debug", "SWDIO / SWCLK", "PA13 / PA14", "46 / 49", "Test pads TP18 / TP19 (+ GND TP17)", "power"],
     ["Boot / Reset / VCAP", "BOOT0 / NRST / VCAP", "60 / 7 / 31,47", "-", "DFU switch SW1, 100nF reset, 2x 2.2uF VCAP", "power"]
   ];
 
@@ -671,39 +671,39 @@
   const LAYERS = {
     kicad: {
       src: "assets/07_kicad_pcb_editor.png",
-      title: "Final layout in KiCad 10 PCB Editor",
-      html: `<p>Live 4-layer board opened in KiCad 10 (<code>1067</code> routed segments, <code>129</code> vias, <code>39</code> GND stitching vias inside <code>30.5 x 30.5 mm</code>).</p>
+      title: "Final rev 1.1 4-layer layout",
+      html: `<p>Complete 4-layer board in KiCad 10 (<code>1981</code> routed segments, <code>262</code> vias including <code>69</code> direct GND stitching vias inside <code>38.0 x 38.0 mm</code>).</p>
              <ul>
-               <li><strong>F.Cu (Red):</strong> 383 segments. MCU, 5 V buck stage, USB-C, J1, and J2.</li>
-               <li><strong>In1.Cu (Green Zone):</strong> 0 cutting tracks. Solid GND reference plane.</li>
-               <li><strong>In2.Cu (Orange):</strong> 164 segments. Cross-unders and <code>0.35 mm</code> inner power runs.</li>
-               <li><strong>B.Cu (Blue):</strong> 520 segments. Sensors, flash, LDO, TVS, and 19 edge solder pads.</li>
+               <li>F.Cu (Red): 1098 segments plus 4 full-connect power pours. All 80 SMT components sit on F.Cu.</li>
+               <li>In1.Cu (Green Zone): 0 cutting tracks. Solid unbroken GND reference plane under F.Cu.</li>
+               <li>In2.Cu (Orange Zone): 0 cutting tracks. Second unbroken GND plane shielding B.Cu traces.</li>
+               <li>B.Cu (Blue): 883 copper-only cross-under segments (0 bottom SMT components).</li>
              </ul>`
     },
     grid: {
       src: "assets/02_pcb_layers_grid.png",
       title: "4-layer copper overview",
-      html: `<p>Total board copper: <code>1067</code> routed segments and <code>129</code> vias (<code>39</code> direct GND stitching vias) inside <code>30.5 x 30.5 mm</code>.</p>
+      html: `<p>Total board copper: <code>1981</code> routed segments and <code>262</code> vias (<code>69</code> direct GND stitching vias) inside <code>38.0 x 38.0 mm</code>.</p>
              <ul>
-               <li><strong>F.Cu (Top):</strong> 383 segments. MCU, 5 V buck stage, USB-C, J1, and J2.</li>
-               <li><strong>In1.Cu (Inner 1):</strong> 0 cutting tracks. Solid GND reference plane.</li>
-               <li><strong>In2.Cu (Inner 2):</strong> 164 segments. Cross-unders and <code>0.35 mm</code> inner power runs.</li>
-               <li><strong>B.Cu (Bottom):</strong> 520 segments. Sensors, flash, LDO, TVS, and 19 edge solder pads.</li>
+               <li>F.Cu (Top): 1098 segments plus power pours. Houses all 80 SMT components.</li>
+               <li>In1.Cu (Inner 1): 0 cutting tracks. Solid GND reference plane.</li>
+               <li>In2.Cu (Inner 2): 0 cutting tracks. Second solid GND plane shielding B.Cu.</li>
+               <li>B.Cu (Bottom): 883 copper-only cross-under segments (0 bottom parts).</li>
              </ul>`
     },
     combined: {
       src: "assets/02_pcb_2d_layout.png",
       title: "Combined 2D copper and silkscreen",
-      html: `<p>Shows all four copper layers overlaid with board outline, <code>3.2 mm</code> M3 mounting holes, and silkscreen labels.</p>
-             <p>Notice how <code>U5</code> and <code>L1</code> sit along the left edge of <code>F.Cu</code> so high-current switching stays isolated from the analog ADC pins and the bottom-mounted gyro.</p>`
+      html: `<p>Shows outer copper layers overlaid with board outline, <code>4.0 mm</code> M3 grommet holes on <code>30.5 x 30.5 mm</code>, and silkscreen labels.</p>
+             <p>High-current switching sits along the upper-left corner of <code>F.Cu</code> while the top-mounted gyro sits in the isolated upper-right bay.</p>`
     },
     fcu: {
       src: "assets/layer_1_F_Cu_top.png",
-      title: "Layer 1: F.Cu (Top component layer)",
-      html: `<p><strong>383 routed segments.</strong></p>
+      title: "Layer 1: F.Cu (Top component layer, 100% SMT)",
+      html: `<p><strong>1098 routed segments plus 4 power pours.</strong></p>
              <ul>
-               <li>Holds STM32F405RGT6 (<code>U1</code>), TPS54302 buck (<code>U5</code>), <code>10 uH</code> inductor (<code>L1</code>), USB-C (<code>J3</code>), 8-pin ESC plug (<code>J1</code>), and 6-pin VTX plug (<code>J2</code>).</li>
-               <li>Wide <code>0.35 mm</code> tracks feed <code>+BATT</code>, <code>Net-(U5-SW)</code>, <code>+5V</code>, and <code>VTX_PWR</code>.</li>
+               <li>Holds STM32F405RGT6 (<code>U1</code>), TPS54360DDA 60V buck (<code>U5</code>), 6 x 6 mm inductor (<code>L1</code>), B360A (<code>D5</code>), dual LDOs (<code>U6/U8</code>), sensors (<code>U2/U4</code>), flash (<code>U3</code>), inline ESD (<code>U7</code>), SBUS inverter (<code>Q2</code>), and all 20 edge pads.</li>
+               <li>Full-connect copper pours carry <code>+BATT</code>, <code>Net-(D5-K)</code> switch node, <code>+5V</code>, and <code>VTX_PWR</code>.</li>
              </ul>`
     },
     in1: {
@@ -711,26 +711,26 @@
       title: "Layer 2: In1.Cu (Unbroken ground plane)",
       html: `<p><strong>0 routed signal or power segments.</strong></p>
              <ul>
-               <li>Maintains a single continuous low-impedance ground return directly beneath top components and above bottom sensors.</li>
-               <li>Connected to top and bottom copper through <code>39</code> dedicated GND vias.</li>
+               <li>Maintains a single continuous low-impedance ground return directly beneath top components.</li>
+               <li>Connected to top and bottom copper through <code>69</code> dedicated GND vias.</li>
              </ul>`
     },
     in2: {
       src: "assets/layer_3_In2_Cu_inner.png",
-      title: "Layer 3: In2.Cu (Inner power and signal layer)",
-      html: `<p><strong>164 routed segments.</strong></p>
+      title: "Layer 3: In2.Cu (Second unbroken ground plane)",
+      html: `<p><strong>0 routed signal or power segments.</strong></p>
              <ul>
-               <li>Carries cross-under signal lines plus <code>0.35 mm</code> inner segments for <code>+BATT</code> (4 segs), <code>+5V</code> (10 segs), and <code>VTX_PWR</code> (3 segs).</li>
-               <li>Keeps <code>In1.Cu</code> intact without resorting to external jumper traces.</li>
+               <li>Provides dedicated ground return directly behind bottom cross-under traces (<code>Sig+Pwr / GND / GND / Sig+Pwr</code> stackup).</li>
+               <li>Shields SPI and UART traces from buck converter switching currents on <code>F.Cu</code>.</li>
              </ul>`
     },
     bcu: {
       src: "assets/layer_4_B_Cu_bottom.png",
-      title: "Layer 4: B.Cu (Bottom sensor and pad layer)",
-      html: `<p><strong>520 routed segments.</strong></p>
+      title: "Layer 4: B.Cu (Bottom copper-only routing, 0 parts)",
+      html: `<p><strong>883 routed segments, 0 placed components.</strong></p>
              <ul>
-               <li>Holds ICM-42688-P gyro (<code>U2</code>), W25Q128 flash (<code>U3</code>), BMP280 baro (<code>U4</code>), AP2112K 3.3 V LDO (<code>U6</code>), USBLC6 ESD (<code>U7</code>), SMBJ28A TVS (<code>D1</code>), BOOT0 switch (<code>SW1</code>), and <code>JP1</code>.</li>
-               <li>Includes 19 edge-aligned <code>1.0 x 1.0 mm</code> ENIG pads for ELRS/CRSF, GPS/I2C, buzzer, LED strip, and SWD debug.</li>
+               <li>Carries shielded cross-under signal connections over the unbroken <code>In2.Cu</code> ground plane.</li>
+               <li>Keeping all 80 SMT components on <code>F.Cu</code> eliminates bottom-side PCBA stencil and reflow fees.</li>
              </ul>`
     }
   };

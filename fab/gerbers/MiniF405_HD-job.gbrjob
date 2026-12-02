@@ -5,17 +5,17 @@
       "Application": "Pcbnew",
       "Version": "10.0.8"
     },
-    "CreationDate": "2026-11-30T11:15:17+05:30"
+    "CreationDate": "2026-12-02T11:11:39+05:30"
   },
   "GeneralSpecs": {
     "ProjectId": {
       "Name": "MiniF405_HD",
       "GUID": "4d696e69-4634-4303-955f-48442e6b6963",
-      "Revision": "1.0"
+      "Revision": "1.1"
     },
     "Size": {
-      "X": 30.6,
-      "Y": 30.6
+      "X": 38.1,
+      "Y": 38.1
     },
     "LayerNumber": 4,
     "BoardThickness": 1.6,
@@ -27,16 +27,17 @@
       "PadToPad": 0.1,
       "PadToTrack": 0.1,
       "TrackToTrack": 0.1,
-      "MinLineWidth": 0.11
+      "MinLineWidth": 0.11,
+      "TrackToRegion": 0.14,
+      "RegionToRegion": 0.14
     },
     {
       "Layers": "Inner",
       "PadToPad": 0.1,
       "PadToTrack": 0.1,
       "TrackToTrack": 0.1,
-      "MinLineWidth": 0.11,
-      "TrackToRegion": 0.1,
-      "RegionToRegion": 0.1
+      "TrackToRegion": 0.11,
+      "RegionToRegion": 0.11
     }
   ],
   "FilesAttributes": [

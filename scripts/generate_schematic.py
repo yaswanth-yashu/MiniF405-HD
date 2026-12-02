@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate the complete MiniF405-HD KiCad 10 schematic and verify via ERC."""
+"""Generate the rev 1.1 MiniF405-HD KiCad 10 schematic and verify via ERC."""
 
 import json
 import math
@@ -107,7 +107,6 @@ def load_lib_symbol(lib_name: str, sym_name: str) -> str:
 
 
 def get_symbol_pins(lib_blk: str) -> dict[str, list[tuple[float, float, float]]]:
-    """Return mapping pin_number -> list of (px, py, prot_deg) in symbol coords."""
     pins: dict[str, list[tuple[float, float, float]]] = {}
     for m in re.finditer(
         r'\(pin\s+\S+\s+\S+\s+\(at\s+([-\d.]+)\s+([-\d.]+)\s+([-\d.]+)\)\s+\(length\s+([-\d.]+)\).*?\(number\s+"([^"]*)"',
@@ -129,19 +128,8 @@ def pin_sch_xy(
 
 
 def pin_outward_dir(sym_rot_deg: int, pin_rot_deg: float) -> tuple[int, int]:
-    """Return unit (dx, dy) in schematic coordinates pointing AWAY from the symbol body."""
-    # In KiCad .kicad_sym, pin angle points FROM wire tip TOWARD symbol body:
-    # 0 -> body is right (+x), tip is left -> outward is (-1, 0)
-    # 180 -> body is left (-x), tip is right -> outward is (+1, 0)
-    # 90 -> body is up (+y_sym = -y_sch), tip is down -> outward is (0, +1) in sch
-    # 270 -> body is down (-y_sym = +y_sch), tip is up -> outward is (0, -1) in sch
     total = int(round((sym_rot_deg + pin_rot_deg) % 360))
-    mapping = {
-        0: (-1, 0),
-        90: (0, 1),
-        180: (1, 0),
-        270: (0, -1),
-    }
+    mapping = {0: (-1, 0), 90: (0, 1), 180: (1, 0), 270: (0, -1)}
     return mapping[total]
 
 
@@ -261,9 +249,7 @@ class SchematicBuilder:
         val_offset: tuple[float, float] = (0.0, 3.81),
         in_bom: bool = True,
         on_board: bool = True,
-        lcsc: str = "",
     ) -> dict[str, tuple[float, float, int, int]]:
-        """Place symbol and return pin_num -> (sch_x, sch_y, out_dx, out_dy)."""
         self.ensure_lib(lib_id)
         x, y = snap(x), snap(y)
         pin_map = self.lib_pins[lib_id]
@@ -271,18 +257,13 @@ class SchematicBuilder:
             f'    (pin "{pnum}" (uuid "{uid()}"))'
             for pnum in sorted(pin_map.keys(), key=lambda s: (len(s), s))
         )
-        lcsc_prop = (
-            f'\n    (property "LCSC" "{lcsc}" (at {x} {y} 0) (effects (font (size 1.27 1.27)) (hide yes)))'
-            if lcsc
-            else ""
-        )
         self.elements.append(
             f'  (symbol (lib_id "{lib_id}") (at {x} {y} {rot}) (unit 1) '
             f'(in_bom {"yes" if in_bom else "no"}) (on_board {"yes" if on_board else "no"}) (dnp no) (uuid "{uid()}")\n'
             f'    (property "Reference" "{ref}" (at {x + ref_offset[0]} {y + ref_offset[1]} 0) (effects (font (size 1.27 1.27))))\n'
             f'    (property "Value" "{value}" (at {x + val_offset[0]} {y + val_offset[1]} 0) (effects (font (size 1.27 1.27))))\n'
             f'    (property "Footprint" "{footprint}" (at {x} {y} 0) (effects (font (size 1.27 1.27)) (hide yes)))\n'
-            f'    (property "Datasheet" "" (at {x} {y} 0) (effects (font (size 1.27 1.27)) (hide yes))){lcsc_prop}\n'
+            f'    (property "Datasheet" "" (at {x} {y} 0) (effects (font (size 1.27 1.27)) (hide yes)))\n'
             f'{pin_lines}\n'
             f'    (instances (project "{self.project_name}" (path "/{self.root_uuid}" (reference "{ref}") (unit 1))))\n'
             f'  )'
@@ -302,9 +283,7 @@ class SchematicBuilder:
         wire_len: float = 5.08,
         power_nets: set[str] | None = None,
     ) -> None:
-        """Attach wires + labels/power/no_connect strictly outward along each pin's axis."""
         power_nets = power_nets or {"GND", "+3V3", "+5V", "+BATT", "VBUS"}
-
         by_coord: dict[tuple[float, float], list[tuple[str, int, int]]] = {}
         for pnum, (px, py, odx, ody) in pins_info.items():
             by_coord.setdefault((px, py), []).append((pnum, odx, ody))
@@ -326,12 +305,10 @@ class SchematicBuilder:
 
             if net in power_nets:
                 if odx > 0:
-                    # pointing right: GND rot=90 points right; +power rot=270 points right
                     rot = 90 if net == "GND" else 270
                 elif odx < 0:
                     rot = 270 if net == "GND" else 90
                 elif ody > 0:
-                    # pointing down: GND rot=0 points down; +power rot=180 points down
                     rot = 0 if net == "GND" else 180
                 else:
                     rot = 180 if net == "GND" else 0
@@ -357,11 +334,11 @@ class SchematicBuilder:
   (uuid "{self.root_uuid}")
   (paper "A2")
   (title_block
-    (title "MiniF405-HD — Cost-Effective 20x20mm Drone Flight Controller")
-    (date "2026-11-29")
-    (rev "1.0")
+    (title "MiniF405-HD rev 1.1 — Single-Sided Digital HD Flight Controller")
+    (date "2026-11-30")
+    (rev "1.1")
     (company "Open-Source Hardware (Betaflight / STM32F405 + ICM-42688-P)")
-    (comment 1 "30.5x30.5mm 4-Layer ENIG Matte-Black PCBA | Digital HD VTX Ready")
+    (comment 1 "38x38mm (30.5x30.5mm M3) 4-Layer F.Cu-Only SMT | 60V Buck + Dual 3.3V LDOs + SBUS Inverter")
   )
   (lib_symbols
 {libs}
@@ -378,13 +355,12 @@ def main() -> int:
     sb = SchematicBuilder("MiniF405_HD")
 
     # =========================================================================
-    # SECTION 1: POWER & PROTECTION (Top Left)
+    # SECTION 1: 6S-SAFE POWER SUPPLY, DUAL LDOs & ANTI-BACKFEED OR-ING
     # =========================================================================
-    sb.add_box(20.32, 20.32, 185.42, 154.94, "1. POWER SUPPLY & PROTECTION (2S-6S VBAT -> +5V / +3V3)")
+    sb.add_box(20.32, 20.32, 185.42, 162.56, "1. 6S POWER (TPS54360DDA 60V BUCK), DUAL 3.3V LDOs & OR-ING")
 
-    # D1: SMBJ28A TVS across +BATT (top) and GND (bottom)
-    # D_TVS pins: 1=(-3.81,0), 2=(+3.81,0). At rot=270: pin 1 is top (y - 3.81), pin 2 is bottom (y + 3.81)
-    d1 = sb.place("Device:D_TVS", "D1", "SMBJ28A", "Diode_SMD:D_SMB", 40.64, 43.18, rot=270, ref_offset=(3.81, -1.27), val_offset=(3.81, 1.27))
+    # D1: SMBJ28A TVS across +BATT and GND (clamps <=45.4V, well below TPS54360 65V abs max)
+    d1 = sb.place("Device:D_TVS", "D1", "SMBJ28A", "Diode_SMD:D_SMB", 35.56, 43.18, rot=270, ref_offset=(3.81, -1.27), val_offset=(3.81, 1.27))
     sb.add_wire(d1["1"][0], d1["1"][1], d1["1"][0], 35.56)
     sb.add_power("+BATT", d1["1"][0], 35.56)
     sb.add_pwr_flag(d1["1"][0], 35.56)
@@ -392,89 +368,121 @@ def main() -> int:
     sb.add_power("GND", d1["2"][0], 50.80)
     sb.add_pwr_flag(d1["2"][0], 50.80)
 
-    # U5: TPS54302 5V/3A Sync Buck
-    u5 = sb.place("Regulator_Switching:TPS54302", "U5", "TPS54302DDCR", "Package_TO_SOT_SMD:SOT-23-6", 83.82, 55.88, ref_offset=(0, -10.16), val_offset=(0, 12.7))
-    sb.add_wire(u5["3"][0], u5["3"][1], 60.96, u5["3"][1])
-    sb.add_power("+BATT", 60.96, u5["3"][1])
-    c1 = sb.place("Device:C", "C1", "10uF 35V", "Capacitor_SMD:C_0805_2012Metric", 63.50, 62.23, ref_offset=(-3.81, -1.27), val_offset=(-3.81, 1.27))
-    sb.add_wire(c1["1"][0], c1["1"][1], c1["1"][0], u5["3"][1])
-    sb.add_junction(c1["1"][0], u5["3"][1])
-    sb.add_power("GND", c1["2"][0], c1["2"][1] + 2.54)
-    sb.add_wire(c1["2"][0], c1["2"][1], c1["2"][0], c1["2"][1] + 2.54)
-    c2 = sb.place("Device:C", "C2", "100nF", "Capacitor_SMD:C_0402_1005Metric", 69.85, 62.23, ref_offset=(3.81, -1.27), val_offset=(3.81, 1.27))
-    sb.add_wire(c2["1"][0], c2["1"][1], c2["1"][0], u5["3"][1])
-    sb.add_junction(c2["1"][0], u5["3"][1])
-    sb.add_power("GND", c2["2"][0], c2["2"][1] + 2.54)
-    sb.add_wire(c2["2"][0], c2["2"][1], c2["2"][0], c2["2"][1] + 2.54)
+    # U5: TPS54360DDA (4.5-60V, 3.5A Buck, PowerSO-8 with thermal pad)
+    u5 = sb.place("Regulator_Switching:TPS54360DDA", "U5", "TPS54360DDA", "Package_SO:TI_SO-PowerPAD-8_ThermalVias", 76.20, 58.42, ref_offset=(0, -17.78), val_offset=(0, 17.78))
+    # Pin 2 = VIN (+BATT), Pin 3 = EN (floating internal 1.2uA pull-up), Pin 4 = RT/CLK
+    sb.add_wire(u5["2"][0], u5["2"][1], 48.26, u5["2"][1])
+    sb.add_power("+BATT", 48.26, u5["2"][1], rot=90)
+    c1 = sb.place("Device:C", "C1", "10uF 63V", "Capacitor_SMD:C_1206_3216Metric", 50.80, 62.23, ref_offset=(-3.81, -1.27), val_offset=(-3.81, 1.27))
+    c2 = sb.place("Device:C", "C2", "100nF 50V", "Capacitor_SMD:C_0402_1005Metric", 58.42, 62.23, ref_offset=(3.81, -1.27), val_offset=(3.81, 1.27))
+    for cap in (c1, c2):
+        sb.add_wire(cap["1"][0], cap["1"][1], cap["1"][0], u5["2"][1])
+        sb.add_junction(cap["1"][0], u5["2"][1])
+        sb.add_wire(cap["2"][0], cap["2"][1], cap["2"][0], cap["2"][1] + 2.54)
+        sb.add_power("GND", cap["2"][0], cap["2"][1] + 2.54)
 
-    r1 = sb.place("Device:R", "R1", "100k", "Resistor_SMD:R_0402_1005Metric", 54.61, 55.88, ref_offset=(-3.81, -1.27), val_offset=(-3.81, 1.27))
-    sb.add_wire(u5["5"][0], u5["5"][1], 66.04, u5["5"][1])
-    sb.add_wire(66.04, u5["5"][1], 66.04, 62.23)
-    sb.add_wire(66.04, 62.23, 54.61, 62.23)
-    sb.add_wire(54.61, 62.23, r1["2"][0], r1["2"][1])
-    sb.add_power("+BATT", r1["1"][0], r1["1"][1] - 2.54)
-    sb.add_wire(r1["1"][0], r1["1"][1], r1["1"][0], r1["1"][1] - 2.54)
+    sb.add_no_connect(u5["3"][0], u5["3"][1])  # EN internal pull-up (~4.3V startup, keeps well below 8.4V abs max)
 
-    sb.add_wire(u5["1"][0], u5["1"][1], u5["1"][0], u5["1"][1] + 3.81)
-    sb.add_power("GND", u5["1"][0], u5["1"][1] + 3.81)
+    r_rt = sb.place("Device:R", "R1", "162k", "Resistor_SMD:R_0402_1005Metric", 48.26, 76.20, ref_offset=(-3.81, -1.27), val_offset=(-3.81, 1.27))
+    sb.add_wire(u5["4"][0], u5["4"][1], 55.88, u5["4"][1])
+    sb.add_wire(55.88, u5["4"][1], 55.88, r_rt["1"][1] - 2.54)
+    sb.add_wire(55.88, r_rt["1"][1] - 2.54, r_rt["1"][0], r_rt["1"][1] - 2.54)
+    sb.add_wire(r_rt["1"][0], r_rt["1"][1] - 2.54, r_rt["1"][0], r_rt["1"][1])
+    sb.add_wire(r_rt["2"][0], r_rt["2"][1], r_rt["2"][0], r_rt["2"][1] + 2.54)
+    sb.add_power("GND", r_rt["2"][0], r_rt["2"][1] + 2.54)
 
-    c3 = sb.place("Device:C", "C3", "100nF", "Capacitor_SMD:C_0402_1005Metric", 104.14, 48.26, rot=90, ref_offset=(0, -2.54), val_offset=(0, 2.54))
-    sb.add_wire(u5["6"][0], u5["6"][1], 97.79, u5["6"][1])
-    sb.add_wire(97.79, u5["6"][1], 97.79, c3["1"][1])
-    sb.add_wire(97.79, c3["1"][1], c3["1"][0], c3["1"][1])
-    sb.add_wire(c3["2"][0], c3["2"][1], 111.76, c3["2"][1])
-    sb.add_wire(111.76, c3["2"][1], 111.76, u5["2"][1])
-    sb.add_wire(u5["2"][0], u5["2"][1], 111.76, u5["2"][1])
-    sb.add_junction(111.76, u5["2"][1])
+    # Pin 7 (GND) & Pin 9 (GNDPAD)
+    sb.add_wire(u5["7"][0], u5["7"][1], u5["7"][0], u5["7"][1] + 3.81)
+    sb.add_power("GND", u5["7"][0], u5["7"][1] + 3.81)
+    sb.add_wire(u5["9"][0], u5["9"][1], u5["9"][0] + 3.81, u5["9"][1] + 3.81)
+    sb.add_power("GND", u5["9"][0] + 3.81, u5["9"][1] + 3.81)
 
-    l1 = sb.place("Device:L", "L1", "10uH 3.5A", "Inductor_SMD:L_Sunlord_SWPA4020S", 120.65, u5["2"][1], rot=90, ref_offset=(0, -3.81), val_offset=(0, 3.81))
-    sb.add_wire(111.76, u5["2"][1], l1["1"][0], l1["1"][1])
-    sb.add_wire(l1["2"][0], l1["2"][1], 148.59, l1["2"][1])
-    sb.add_wire(148.59, l1["2"][1], 148.59, l1["2"][1] - 2.54)
-    sb.add_power("+5V", 148.59, l1["2"][1] - 2.54)
-    sb.add_pwr_flag(148.59, l1["2"][1])
+    # Pin 1 = BOOT -> 100nF C3 -> Pin 8 (SW)
+    c3 = sb.place("Device:C", "C3", "100nF", "Capacitor_SMD:C_0402_1005Metric", 99.06, 44.45, rot=90, ref_offset=(0, -2.54), val_offset=(0, 2.54))
+    sb.add_wire(u5["1"][0], u5["1"][1], 92.71, u5["1"][1])
+    sb.add_wire(92.71, u5["1"][1], 92.71, c3["1"][1])
+    sb.add_wire(92.71, c3["1"][1], c3["1"][0], c3["1"][1])
+    sb.add_wire(c3["2"][0], c3["2"][1], 106.68, c3["2"][1])
+    sb.add_wire(106.68, c3["2"][1], 106.68, u5["8"][1])
+    sb.add_wire(u5["8"][0], u5["8"][1], 106.68, u5["8"][1])
+    sb.add_junction(106.68, u5["8"][1])
 
-    c4 = sb.place("Device:C", "C4", "22uF 10V", "Capacitor_SMD:C_0805_2012Metric", 139.70, 62.23, ref_offset=(-3.81, -1.27), val_offset=(-3.81, 1.27))
-    c5 = sb.place("Device:C", "C5", "22uF 10V", "Capacitor_SMD:C_0805_2012Metric", 146.05, 62.23, ref_offset=(3.81, -1.27), val_offset=(3.81, 1.27))
+    # D5: B360A 60V 3A SMA freewheeling Schottky from GND (A=2) to SW (K=1)
+    d5 = sb.place("Device:D_Schottky", "D5", "B360A", "Diode_SMD:D_SMA", 106.68, 69.85, rot=90, ref_offset=(-5.08, 0), val_offset=(5.08, 0))
+    sb.add_wire(d5["1"][0], d5["1"][1], 106.68, u5["8"][1])
+    sb.add_wire(d5["2"][0], d5["2"][1], d5["2"][0], d5["2"][1] + 2.54)
+    sb.add_power("GND", d5["2"][0], d5["2"][1] + 2.54)
+
+    # L1: 8.2uH >=5A Isat (SWPA6045S 6x6mm) -> +5V (+5V_BUCK)
+    l1 = sb.place("Device:L", "L1", "8.2uH 5A", "Inductor_SMD:L_Sunlord_SWPA6045S", 118.11, u5["8"][1], rot=90, ref_offset=(0, -3.81), val_offset=(0, 3.81))
+    sb.add_wire(106.68, u5["8"][1], l1["1"][0], l1["1"][1])
+    sb.add_wire(l1["2"][0], l1["2"][1], 144.78, l1["2"][1])
+    sb.add_wire(144.78, l1["2"][1], 144.78, l1["2"][1] - 2.54)
+    sb.add_power("+5V", 144.78, l1["2"][1] - 2.54)
+    sb.add_pwr_flag(144.78, l1["2"][1])
+
+    c4 = sb.place("Device:C", "C4", "22uF 10V", "Capacitor_SMD:C_0805_2012Metric", 134.62, 62.23, ref_offset=(-3.81, -1.27), val_offset=(-3.81, 1.27))
+    c5 = sb.place("Device:C", "C5", "22uF 10V", "Capacitor_SMD:C_0805_2012Metric", 142.24, 62.23, ref_offset=(3.81, -1.27), val_offset=(3.81, 1.27))
     for cx in (c4, c5):
         sb.add_wire(cx["1"][0], cx["1"][1], cx["1"][0], l1["2"][1])
         sb.add_junction(cx["1"][0], l1["2"][1])
         sb.add_wire(cx["2"][0], cx["2"][1], cx["2"][0], cx["2"][1] + 2.54)
         sb.add_power("GND", cx["2"][0], cx["2"][1] + 2.54)
 
-    r2 = sb.place("Device:R", "R2", "100k 1%", "Resistor_SMD:R_0402_1005Metric", 130.81, 63.50, ref_offset=(-3.81, -1.27), val_offset=(-3.81, 1.27))
-    r3 = sb.place("Device:R", "R3", "13.3k 1%", "Resistor_SMD:R_0402_1005Metric", 130.81, 74.93, ref_offset=(-3.81, -1.27), val_offset=(-3.81, 1.27))
+    # Pin 5 = FB (53.6k / 10.2k = 5.004V)
+    r2 = sb.place("Device:R", "R2", "53.6k 1%", "Resistor_SMD:R_0402_1005Metric", 125.73, 63.50, ref_offset=(-3.81, -1.27), val_offset=(-3.81, 1.27))
+    r3 = sb.place("Device:R", "R3", "10.2k 1%", "Resistor_SMD:R_0402_1005Metric", 125.73, 76.20, ref_offset=(-3.81, -1.27), val_offset=(-3.81, 1.27))
     sb.add_wire(r2["1"][0], r2["1"][1], r2["1"][0], l1["2"][1])
     sb.add_junction(r2["1"][0], l1["2"][1])
     sb.add_wire(r2["2"][0], r2["2"][1], r3["1"][0], r3["1"][1])
     fb_y = snap((r2["2"][1] + r3["1"][1]) / 2)
     sb.add_junction(r2["2"][0], fb_y)
-    sb.add_wire(r2["2"][0], fb_y, 118.11, fb_y)
-    sb.add_wire(118.11, fb_y, 118.11, 71.12)
-    sb.add_wire(118.11, 71.12, 97.79, 71.12)
-    sb.add_wire(97.79, 71.12, 97.79, u5["4"][1])
-    sb.add_wire(97.79, u5["4"][1], u5["4"][0], u5["4"][1])
+    sb.add_wire(r2["2"][0], fb_y, 96.52, fb_y)
+    sb.add_wire(96.52, fb_y, 96.52, u5["5"][1])
+    sb.add_wire(96.52, u5["5"][1], u5["5"][0], u5["5"][1])
     sb.add_wire(r3["2"][0], r3["2"][1], r3["2"][0], r3["2"][1] + 2.54)
     sb.add_power("GND", r3["2"][0], r3["2"][1] + 2.54)
 
-    # D2: B5819W USB VBUS -> +5V ORing Schottky
-    d2 = sb.place("Device:D_Schottky", "D2", "B5819W", "Diode_SMD:D_SOD-123", 162.56, 40.64, rot=180, ref_offset=(0, -3.81), val_offset=(0, 3.81))
+    # Pin 6 = COMP (162k R26 + 2.2nF C29 series, 39pF C30 rolloff)
+    r26 = sb.place("Device:R", "R26", "162k", "Resistor_SMD:R_0402_1005Metric", 95.25, 81.28, ref_offset=(-3.81, -1.27), val_offset=(-3.81, 1.27))
+    c29 = sb.place("Device:C", "C29", "2.2nF", "Capacitor_SMD:C_0402_1005Metric", 95.25, 91.44, ref_offset=(-3.81, -1.27), val_offset=(-3.81, 1.27))
+    c30 = sb.place("Device:C", "C30", "39pF", "Capacitor_SMD:C_0402_1005Metric", 104.14, 86.36, ref_offset=(3.81, -1.27), val_offset=(3.81, 1.27))
+    sb.add_wire(u5["6"][0], u5["6"][1], 95.25, u5["6"][1])
+    sb.add_wire(95.25, u5["6"][1], r26["1"][0], r26["1"][1])
+    sb.add_junction(95.25, u5["6"][1])
+    sb.add_wire(95.25, u5["6"][1], c30["1"][0], u5["6"][1])
+    sb.add_wire(c30["1"][0], u5["6"][1], c30["1"][0], c30["1"][1])
+    sb.add_wire(r26["2"][0], r26["2"][1], c29["1"][0], c29["1"][1])
+    sb.add_wire(c29["2"][0], c29["2"][1], c29["2"][0], c29["2"][1] + 2.54)
+    sb.add_power("GND", c29["2"][0], c29["2"][1] + 2.54)
+    sb.add_wire(c30["2"][0], c30["2"][1], c30["2"][0], c30["2"][1] + 2.54)
+    sb.add_power("GND", c30["2"][0], c30["2"][1] + 2.54)
+
+    # Anti-backfeed Dual Schottkys (D2: VBUS -> VCC_5V_LOGIC, D3: +5V -> VCC_5V_LOGIC)
+    d2 = sb.place("Device:D_Schottky", "D2", "B5819W", "Diode_SMD:D_SOD-123", 162.56, 38.10, rot=180, ref_offset=(0, -3.81), val_offset=(0, 3.81))
     sb.add_wire(d2["2"][0], d2["2"][1], 154.94, d2["2"][1])
     sb.add_wire(154.94, d2["2"][1], 154.94, d2["2"][1] - 2.54)
     sb.add_power("VBUS", 154.94, d2["2"][1] - 2.54)
-    sb.add_wire(d2["1"][0], d2["1"][1], 170.18, d2["1"][1])
-    sb.add_wire(170.18, d2["1"][1], 170.18, d2["1"][1] - 2.54)
-    sb.add_power("+5V", 170.18, d2["1"][1] - 2.54)
+    sb.add_wire(d2["1"][0], d2["1"][1], 172.72, d2["1"][1])
 
-    # U6: AP2112K-3.3 3.3V / 600mA LDO
-    u6 = sb.place("Regulator_Linear:AP2112K-3.3", "U6", "AP2112K-3.3", "Package_TO_SOT_SMD:SOT-23-5", 83.82, 114.30, ref_offset=(0, -10.16), val_offset=(0, 11.43))
-    sb.add_wire(u6["1"][0], u6["1"][1], 64.77, u6["1"][1])
-    sb.add_wire(u6["3"][0], u6["3"][1], 69.85, u6["3"][1])
-    sb.add_wire(69.85, u6["3"][1], 69.85, u6["1"][1])
-    sb.add_junction(69.85, u6["1"][1])
-    sb.add_wire(64.77, u6["1"][1], 64.77, u6["1"][1] - 2.54)
-    sb.add_power("+5V", 64.77, u6["1"][1] - 2.54)
-    c6 = sb.place("Device:C", "C6", "1uF", "Capacitor_SMD:C_0402_1005Metric", 64.77, 121.92, ref_offset=(-3.81, -1.27), val_offset=(-3.81, 1.27))
+    d3 = sb.place("Device:D_Schottky", "D3", "B5819W", "Diode_SMD:D_SOD-123", 162.56, 52.07, rot=180, ref_offset=(0, -3.81), val_offset=(0, 3.81))
+    sb.add_wire(d3["2"][0], d3["2"][1], 154.94, d3["2"][1])
+    sb.add_wire(154.94, d3["2"][1], 154.94, d3["2"][1] - 2.54)
+    sb.add_power("+5V", 154.94, d3["2"][1] - 2.54)
+    sb.add_wire(d3["1"][0], d3["1"][1], 172.72, d3["1"][1])
+    sb.add_wire(172.72, d2["1"][1], 172.72, d3["1"][1])
+    sb.add_junction(172.72, d2["1"][1])
+    sb.add_global_label("VCC_5V_LOGIC", 172.72, d2["1"][1], angle=0)
+    sb.add_pwr_flag(172.72, d2["1"][1])
+
+    # U6: AP2112K-3.3 #1 -> +3V3 (MCU, Flash, Baro)
+    u6 = sb.place("Regulator_Linear:AP2112K-3.3", "U6", "AP2112K-3.3", "Package_TO_SOT_SMD:SOT-23-5", 64.77, 118.11, ref_offset=(0, -10.16), val_offset=(0, 11.43))
+    sb.add_wire(u6["1"][0], u6["1"][1], 45.72, u6["1"][1])
+    sb.add_wire(u6["3"][0], u6["3"][1], 50.80, u6["3"][1])
+    sb.add_wire(50.80, u6["3"][1], 50.80, u6["1"][1])
+    sb.add_junction(50.80, u6["1"][1])
+    sb.add_global_label("VCC_5V_LOGIC", 45.72, u6["1"][1], angle=180)
+    c6 = sb.place("Device:C", "C6", "1uF", "Capacitor_SMD:C_0402_1005Metric", 48.26, 125.73, ref_offset=(-3.81, -1.27), val_offset=(-3.81, 1.27))
     sb.add_wire(c6["1"][0], c6["1"][1], c6["1"][0], u6["1"][1])
     sb.add_junction(c6["1"][0], u6["1"][1])
     sb.add_wire(c6["2"][0], c6["2"][1], c6["2"][0], c6["2"][1] + 2.54)
@@ -482,17 +490,40 @@ def main() -> int:
     sb.add_wire(u6["2"][0], u6["2"][1], u6["2"][0], u6["2"][1] + 2.54)
     sb.add_power("GND", u6["2"][0], u6["2"][1] + 2.54)
     sb.add_no_connect(u6["4"][0], u6["4"][1])
-    sb.add_wire(u6["5"][0], u6["5"][1], 106.68, u6["5"][1])
-    sb.add_wire(106.68, u6["5"][1], 106.68, u6["5"][1] - 2.54)
-    sb.add_power("+3V3", 106.68, u6["5"][1] - 2.54)
-    c7 = sb.place("Device:C", "C7", "4.7uF", "Capacitor_SMD:C_0603_1608Metric", 100.33, 121.92, ref_offset=(3.81, -1.27), val_offset=(3.81, 1.27))
+    sb.add_wire(u6["5"][0], u6["5"][1], 83.82, u6["5"][1])
+    sb.add_wire(83.82, u6["5"][1], 83.82, u6["5"][1] - 2.54)
+    sb.add_power("+3V3", 83.82, u6["5"][1] - 2.54)
+    c7 = sb.place("Device:C", "C7", "4.7uF", "Capacitor_SMD:C_0603_1608Metric", 78.74, 125.73, ref_offset=(3.81, -1.27), val_offset=(3.81, 1.27))
     sb.add_wire(c7["1"][0], c7["1"][1], c7["1"][0], u6["5"][1])
     sb.add_junction(c7["1"][0], u6["5"][1])
     sb.add_wire(c7["2"][0], c7["2"][1], c7["2"][0], c7["2"][1] + 2.54)
     sb.add_power("GND", c7["2"][0], c7["2"][1] + 2.54)
 
-    r4 = sb.place("Device:R", "R4", "1k", "Resistor_SMD:R_0402_1005Metric", 132.08, 114.30, ref_offset=(-3.81, -1.27), val_offset=(-3.81, 1.27))
-    led2 = sb.place("Device:LED", "LED2", "PWR_GREEN", "LED_SMD:LED_0603_1608Metric", 132.08, 127.00, rot=90, ref_offset=(3.81, -1.27), val_offset=(3.81, 1.27))
+    # U8: Dedicated AP2112K-3.3 #2 -> VCC_3V3_GYRO (strictly for ICM-42688-P)
+    u8 = sb.place("Regulator_Linear:AP2112K-3.3", "U8", "AP2112K-3.3", "Package_TO_SOT_SMD:SOT-23-5", 137.16, 118.11, ref_offset=(0, -10.16), val_offset=(0, 11.43))
+    sb.add_wire(u8["1"][0], u8["1"][1], 118.11, u8["1"][1])
+    sb.add_wire(u8["3"][0], u8["3"][1], 123.19, u8["3"][1])
+    sb.add_wire(123.19, u8["3"][1], 123.19, u8["1"][1])
+    sb.add_junction(123.19, u8["1"][1])
+    sb.add_global_label("VCC_5V_LOGIC", 118.11, u8["1"][1], angle=180)
+    c27 = sb.place("Device:C", "C27", "1uF", "Capacitor_SMD:C_0402_1005Metric", 120.65, 125.73, ref_offset=(-3.81, -1.27), val_offset=(-3.81, 1.27))
+    sb.add_wire(c27["1"][0], c27["1"][1], c27["1"][0], u8["1"][1])
+    sb.add_junction(c27["1"][0], u8["1"][1])
+    sb.add_wire(c27["2"][0], c27["2"][1], c27["2"][0], c27["2"][1] + 2.54)
+    sb.add_power("GND", c27["2"][0], c27["2"][1] + 2.54)
+    sb.add_wire(u8["2"][0], u8["2"][1], u8["2"][0], u8["2"][1] + 2.54)
+    sb.add_power("GND", u8["2"][0], u8["2"][1] + 2.54)
+    sb.add_no_connect(u8["4"][0], u8["4"][1])
+    sb.add_wire(u8["5"][0], u8["5"][1], 162.56, u8["5"][1])
+    sb.add_global_label("VCC_3V3_GYRO", 162.56, u8["5"][1], angle=0)
+    c28 = sb.place("Device:C", "C28", "4.7uF", "Capacitor_SMD:C_0603_1608Metric", 152.40, 125.73, ref_offset=(3.81, -1.27), val_offset=(3.81, 1.27))
+    sb.add_wire(c28["1"][0], c28["1"][1], c28["1"][0], u8["5"][1])
+    sb.add_junction(c28["1"][0], u8["5"][1])
+    sb.add_wire(c28["2"][0], c28["2"][1], c28["2"][0], c28["2"][1] + 2.54)
+    sb.add_power("GND", c28["2"][0], c28["2"][1] + 2.54)
+
+    r4 = sb.place("Device:R", "R4", "1k", "Resistor_SMD:R_0402_1005Metric", 172.72, 134.62, ref_offset=(-3.81, -1.27), val_offset=(-3.81, 1.27))
+    led2 = sb.place("Device:LED", "LED2", "PWR_GREEN", "LED_SMD:LED_0603_1608Metric", 172.72, 147.32, rot=90, ref_offset=(3.81, -1.27), val_offset=(3.81, 1.27))
     sb.add_wire(r4["1"][0], r4["1"][1], r4["1"][0], r4["1"][1] - 2.54)
     sb.add_power("+3V3", r4["1"][0], r4["1"][1] - 2.54)
     sb.add_wire(r4["2"][0], r4["2"][1], led2["2"][0], led2["2"][1])
@@ -500,11 +531,11 @@ def main() -> int:
     sb.add_power("GND", led2["1"][0], led2["1"][1] + 2.54)
 
     # =========================================================================
-    # SECTION 2: USB-C & ESD PROTECTION (Bottom Left)
+    # SECTION 2: USB-C & INLINE F.Cu ESD PROTECTION
     # =========================================================================
-    sb.add_box(20.32, 162.56, 185.42, 266.70, "2. USB TYPE-C INTERFACE, ESD PROTECTION & VBUS DETECT")
+    sb.add_box(20.32, 170.18, 185.42, 266.70, "2. USB TYPE-C INTERFACE, INLINE ESD PROTECTION & VBUS DETECT")
 
-    j3 = sb.place("Connector:USB_C_Receptacle_USB2.0_16P", "J3", "USB-C 16P", "Connector_USB:USB_C_Receptacle_HRO_TYPE-C-31-M-12", 50.80, 213.36, ref_offset=(0, -25.40), val_offset=(0, 27.94))
+    j3 = sb.place("Connector:USB_C_Receptacle_USB2.0_16P", "J3", "USB-C 16P", "Connector_USB:USB_C_Receptacle_HRO_TYPE-C-31-M-12", 50.80, 215.90, ref_offset=(0, -25.40), val_offset=(0, 27.94))
     sb.add_wire(j3["A1"][0], j3["A1"][1], j3["A1"][0], j3["A1"][1] + 5.08)
     sb.add_power("GND", j3["A1"][0], j3["A1"][1] + 5.08)
     sb.add_wire(j3["SH"][0], j3["SH"][1], j3["SH"][0], j3["SH"][1] + 5.08)
@@ -517,8 +548,8 @@ def main() -> int:
     sb.add_power("VBUS", j3["A4"][0] + 5.08, j3["A4"][1] - 2.54)
     sb.add_pwr_flag(j3["A4"][0] + 5.08, j3["A4"][1])
 
-    r5 = sb.place("Device:R", "R5", "5.1k", "Resistor_SMD:R_0402_1005Metric", 80.01, 200.66, rot=90, ref_offset=(0, -2.54), val_offset=(0, 2.54))
-    r6 = sb.place("Device:R", "R6", "5.1k", "Resistor_SMD:R_0402_1005Metric", 80.01, 208.28, rot=90, ref_offset=(0, -2.54), val_offset=(0, 2.54))
+    r5 = sb.place("Device:R", "R5", "5.1k", "Resistor_SMD:R_0402_1005Metric", 80.01, 203.20, rot=90, ref_offset=(0, -2.54), val_offset=(0, 2.54))
+    r6 = sb.place("Device:R", "R6", "5.1k", "Resistor_SMD:R_0402_1005Metric", 80.01, 210.82, rot=90, ref_offset=(0, -2.54), val_offset=(0, 2.54))
     sb.add_wire(j3["A5"][0], j3["A5"][1], 73.66, j3["A5"][1])
     sb.add_wire(73.66, j3["A5"][1], 73.66, r5["1"][1])
     sb.add_wire(73.66, r5["1"][1], r5["1"][0], r5["1"][1])
@@ -527,11 +558,11 @@ def main() -> int:
     sb.add_wire(71.12, j3["B5"][1], 71.12, r6["1"][1])
     sb.add_wire(71.12, r6["1"][1], r6["1"][0], r6["1"][1])
     sb.add_wire(r6["2"][0], r6["2"][1], 88.90, r6["2"][1])
-    sb.add_wire(88.90, r5["2"][1], 88.90, 213.36)
+    sb.add_wire(88.90, r5["2"][1], 88.90, 215.90)
     sb.add_junction(88.90, r6["2"][1])
-    sb.add_power("GND", 88.90, 213.36)
+    sb.add_power("GND", 88.90, 215.90)
 
-    u7 = sb.place("Power_Protection:USBLC6-2SC6", "U7", "USBLC6-2SC6", "Package_TO_SOT_SMD:SOT-23-6", 111.76, 220.98, ref_offset=(0, -10.16), val_offset=(0, 11.43))
+    u7 = sb.place("Power_Protection:USBLC6-2SC6", "U7", "USBLC6-2SC6", "Package_TO_SOT_SMD:SOT-23-6", 111.76, 223.52, ref_offset=(0, -10.16), val_offset=(0, 11.43))
     sb.add_wire(j3["A6"][0], j3["A6"][1], 80.01, j3["A6"][1])
     sb.add_wire(j3["B6"][0], j3["B6"][1], 80.01, j3["B6"][1])
     sb.add_wire(80.01, j3["A6"][1], 80.01, j3["B6"][1])
@@ -552,7 +583,7 @@ def main() -> int:
     sb.add_power("GND", u7["2"][0], u7["2"][1] + 2.54)
     sb.add_wire(u7["5"][0], u7["5"][1], u7["5"][0], u7["5"][1] - 2.54)
     sb.add_power("VBUS", u7["5"][0], u7["5"][1] - 2.54)
-    c8 = sb.place("Device:C", "C8", "100nF", "Capacitor_SMD:C_0402_1005Metric", 134.62, 217.17, ref_offset=(3.81, -1.27), val_offset=(3.81, 1.27))
+    c8 = sb.place("Device:C", "C8", "100nF", "Capacitor_SMD:C_0402_1005Metric", 134.62, 219.71, ref_offset=(3.81, -1.27), val_offset=(3.81, 1.27))
     sb.add_wire(c8["1"][0], c8["1"][1], u7["5"][0], u7["5"][1] - 2.54)
     sb.add_wire(c8["2"][0], c8["2"][1], c8["2"][0], c8["2"][1] + 2.54)
     sb.add_power("GND", c8["2"][0], c8["2"][1] + 2.54)
@@ -562,8 +593,8 @@ def main() -> int:
     sb.add_wire(u7["4"][0], u7["4"][1], u7["4"][0] + 5.08, u7["4"][1])
     sb.add_global_label("USB_DM", u7["4"][0] + 5.08, u7["4"][1], angle=0)
 
-    r7 = sb.place("Device:R", "R7", "10k", "Resistor_SMD:R_0402_1005Metric", 154.94, 213.36, ref_offset=(-3.81, -1.27), val_offset=(-3.81, 1.27))
-    r8 = sb.place("Device:R", "R8", "20k", "Resistor_SMD:R_0402_1005Metric", 154.94, 224.79, ref_offset=(-3.81, -1.27), val_offset=(-3.81, 1.27))
+    r7 = sb.place("Device:R", "R7", "10k", "Resistor_SMD:R_0402_1005Metric", 154.94, 215.90, ref_offset=(-3.81, -1.27), val_offset=(-3.81, 1.27))
+    r8 = sb.place("Device:R", "R8", "20k", "Resistor_SMD:R_0402_1005Metric", 154.94, 227.33, ref_offset=(-3.81, -1.27), val_offset=(-3.81, 1.27))
     sb.add_wire(r7["1"][0], r7["1"][1], r7["1"][0], r7["1"][1] - 2.54)
     sb.add_power("VBUS", r7["1"][0], r7["1"][1] - 2.54)
     sb.add_wire(r7["2"][0], r7["2"][1], r8["1"][0], r8["1"][1])
@@ -575,14 +606,14 @@ def main() -> int:
     sb.add_power("GND", r8["2"][0], r8["2"][1] + 2.54)
 
     # =========================================================================
-    # SECTION 3: STM32F405RGT6 MCU, CLOCKS, BOOT0 & DECOUPLING (Center)
+    # SECTION 3: STM32F405RGT6 MCU (DMA1 Stream 4 Fix, PB3 Beeper, PA15 CLKIN)
     # =========================================================================
     sb.add_box(193.04, 20.32, 396.24, 266.70, "3. STM32F405RGT6 MCU, 8MHz HSE, VCAP, BOOT0 & DECOUPLING")
 
     u1 = sb.place("MCU_ST_STM32F4:STM32F405RGTx", "U1", "STM32F405RGT6", "Package_QFP:LQFP-64_10x10mm_P0.5mm", 294.64, 121.92, ref_offset=(0, -63.50), val_offset=(0, 62.23))
 
     mcu_nets = {
-        "1": "+3V3",       "2": "BEEPER",     "3": "NC",         "4": "NC",
+        "1": "+3V3",       "2": "NC",         "3": "NC",         "4": "NC",
         "5": "OSC_IN",     "6": "OSC_OUT",    "7": "NRST",       "8": "NC",
         "9": "CURR_ADC",   "10": "VBAT_ADC",  "11": "LED_STATUS","12": "GND",
         "13": "VDDA_3V3",  "14": "UART4_TX",  "15": "UART4_RX",  "16": "UART2_TX",
@@ -594,9 +625,9 @@ def main() -> int:
         "37": "UART6_TX",  "38": "UART6_RX",  "39": "NC",        "40": "NC",
         "41": "LED_STRIP", "42": "UART1_TX",  "43": "UART1_RX",  "44": "USB_DM",
         "45": "USB_DP",    "46": "SWDIO",     "47": "VCAP_2",    "48": "+3V3",
-        "49": "SWCLK",     "50": "NC",        "51": "NC",        "52": "NC",
-        "53": "NC",        "54": "NC",        "55": "NC",        "56": "MOTOR4",
-        "57": "MOTOR3",    "58": "NC",        "59": "NC",        "60": "BOOT0",
+        "49": "SWCLK",     "50": "PA15_TIM2", "51": "NC",        "52": "NC",
+        "53": "NC",        "54": "NC",        "55": "BEEPER",    "56": "NC",
+        "57": "MOTOR3",    "58": "MOTOR4",    "59": "NC",        "60": "BOOT0",
         "61": "I2C1_SCL",  "62": "I2C1_SDA",  "63": "GND",       "64": "+3V3",
     }
     sb.wire_net_on_pins(u1, mcu_nets, wire_len=5.08)
@@ -672,41 +703,49 @@ def main() -> int:
     sb.add_power("GND", led1["1"][0], led1["1"][1] + 2.54)
 
     # =========================================================================
-    # SECTION 4: SENSORS & BLACKBOX FLASH (Top Right)
+    # SECTION 4: SENSORS (DEDICATED LDO + 32kHz CLKIN) & BLACKBOX FLASH
     # =========================================================================
-    sb.add_box(403.86, 20.32, 574.04, 165.10, "4. SENSORS (ICM-42688-P IMU, BMP280 BARO) & 16MB BLACKBOX FLASH")
+    sb.add_box(403.86, 20.32, 574.04, 165.10, "4. SENSORS (DEDICATED GYRO LDO + 32kHz CLKIN, BMP280) & FLASH")
 
     u2 = sb.place("MiniF405_HD:ICM-42688-P", "U2", "ICM-42688-P", "Package_LGA:LGA-14_3x2.5mm_P0.5mm_LayoutBorder3x4y", 439.42, 50.80, ref_offset=(0, -15.24), val_offset=(0, 15.24))
     sb.wire_net_on_pins(u2, {
-        "8": "+3V3", "5": "+3V3", "12": "GYRO_CS", "13": "SPI1_SCK",
-        "14": "SPI1_MOSI", "1": "SPI1_MISO", "4": "GYRO_INT", "9": "NC",
+        "8": "VCC_3V3_GYRO", "5": "VCC_3V3_GYRO", "12": "GYRO_CS", "13": "SPI1_SCK",
+        "14": "SPI1_MOSI", "1": "SPI1_MISO", "4": "GYRO_INT", "9": "GYRO_CLKIN",
         "6": "GND", "2": "GND", "3": "GND", "7": "GND", "10": "GND", "11": "GND",
     }, wire_len=5.08)
-    c21 = sb.place("Device:C", "C21", "100nF", "Capacitor_SMD:C_0402_1005Metric", 419.10, 78.74, ref_offset=(-3.81, -1.27), val_offset=(-3.81, 1.27))
-    c22 = sb.place("Device:C", "C22", "100nF", "Capacitor_SMD:C_0402_1005Metric", 427.99, 78.74, ref_offset=(3.81, -1.27), val_offset=(3.81, 1.27))
+
+    c21 = sb.place("Device:C", "C21", "100nF", "Capacitor_SMD:C_0402_1005Metric", 419.10, 81.28, ref_offset=(-3.81, -1.27), val_offset=(-3.81, 1.27))
+    c22 = sb.place("Device:C", "C22", "100nF", "Capacitor_SMD:C_0402_1005Metric", 427.99, 81.28, ref_offset=(3.81, -1.27), val_offset=(3.81, 1.27))
     for cap in (c21, c22):
-        sb.add_wire(cap["1"][0], cap["1"][1], cap["1"][0], cap["1"][1] - 2.54)
-        sb.add_power("+3V3", cap["1"][0], cap["1"][1] - 2.54)
+        sb.add_wire(cap["1"][0], cap["1"][1], cap["1"][0], cap["1"][1] - 3.81)
+        sb.add_global_label("VCC_3V3_GYRO", cap["1"][0], cap["1"][1] - 3.81, angle=0)
         sb.add_wire(cap["2"][0], cap["2"][1], cap["2"][0], cap["2"][1] + 2.54)
         sb.add_power("GND", cap["2"][0], cap["2"][1] + 2.54)
-    r11 = sb.place("Device:R", "R11", "10k", "Resistor_SMD:R_0402_1005Metric", 439.42, 78.74, ref_offset=(3.81, -1.27), val_offset=(3.81, 1.27))
-    sb.add_wire(r11["1"][0], r11["1"][1], r11["1"][0], r11["1"][1] - 2.54)
-    sb.add_power("+3V3", r11["1"][0], r11["1"][1] - 2.54)
+    r11 = sb.place("Device:R", "R11", "10k", "Resistor_SMD:R_0402_1005Metric", 439.42, 81.28, ref_offset=(3.81, -1.27), val_offset=(3.81, 1.27))
+    sb.add_wire(r11["1"][0], r11["1"][1], r11["1"][0], r11["1"][1] - 3.81)
+    sb.add_global_label("VCC_3V3_GYRO", r11["1"][0], r11["1"][1] - 3.81, angle=0)
     sb.add_wire(r11["2"][0], r11["2"][1], r11["2"][0], r11["2"][1] + 2.54)
     sb.add_global_label("GYRO_CS", r11["2"][0], r11["2"][1] + 2.54, angle=0)
+
+    # 33R series damping resistor for 32kHz GYRO_CLKIN (PA15_TIM2 -> GYRO_CLKIN)
+    r22 = sb.place("Device:R", "R22", "33R", "Resistor_SMD:R_0402_1005Metric", 464.82, 81.28, rot=90, ref_offset=(0, -2.54), val_offset=(0, 2.54))
+    sb.add_wire(r22["1"][0], r22["1"][1], r22["1"][0] - 5.08, r22["1"][1])
+    sb.add_global_label("PA15_TIM2", r22["1"][0] - 5.08, r22["1"][1], angle=180)
+    sb.add_wire(r22["2"][0], r22["2"][1], r22["2"][0] + 5.08, r22["2"][1])
+    sb.add_global_label("GYRO_CLKIN", r22["2"][0] + 5.08, r22["2"][1], angle=0)
 
     u3 = sb.place("Memory_Flash:W25Q128JVS", "U3", "W25Q128JVSIQ", "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm", 533.40, 50.80, ref_offset=(0, -15.24), val_offset=(0, 15.24))
     sb.wire_net_on_pins(u3, {
         "1": "FLASH_CS", "6": "SPI2_SCK", "5": "SPI2_MOSI", "2": "SPI2_MISO",
         "3": "FLASH_WP", "7": "FLASH_HOLD", "8": "+3V3", "4": "GND",
     }, wire_len=5.08)
-    c23 = sb.place("Device:C", "C23", "100nF", "Capacitor_SMD:C_0402_1005Metric", 495.30, 78.74, ref_offset=(-3.81, -1.27), val_offset=(-3.81, 1.27))
+    c23 = sb.place("Device:C", "C23", "100nF", "Capacitor_SMD:C_0402_1005Metric", 495.30, 81.28, ref_offset=(-3.81, -1.27), val_offset=(-3.81, 1.27))
     sb.add_wire(c23["1"][0], c23["1"][1], c23["1"][0], c23["1"][1] - 2.54)
     sb.add_power("+3V3", c23["1"][0], c23["1"][1] - 2.54)
     sb.add_wire(c23["2"][0], c23["2"][1], c23["2"][0], c23["2"][1] + 2.54)
     sb.add_power("GND", c23["2"][0], c23["2"][1] + 2.54)
     for rname, net, rx in [("R12", "FLASH_CS", 508.00), ("R19", "FLASH_WP", 523.24), ("R20", "FLASH_HOLD", 538.48)]:
-        r = sb.place("Device:R", rname, "10k", "Resistor_SMD:R_0402_1005Metric", rx, 78.74, ref_offset=(3.81, -1.27), val_offset=(3.81, 1.27))
+        r = sb.place("Device:R", rname, "10k", "Resistor_SMD:R_0402_1005Metric", rx, 81.28, ref_offset=(3.81, -1.27), val_offset=(3.81, 1.27))
         sb.add_wire(r["1"][0], r["1"][1], r["1"][0], r["1"][1] - 2.54)
         sb.add_power("+3V3", r["1"][0], r["1"][1] - 2.54)
         sb.add_wire(r["2"][0], r["2"][1], r["2"][0], r["2"][1] + 2.54)
@@ -728,7 +767,6 @@ def main() -> int:
         sb.add_power("+3V3", r["1"][0], r["1"][1] - 2.54)
         sb.add_wire(r["2"][0], r["2"][1], r["2"][0], r["2"][1] + 2.54)
         sb.add_global_label(net, r["2"][0], r["2"][1] + 2.54, angle=0)
-    # BMP280 SDO 10k pull-down to GND -> I2C address 0x76
     r21 = sb.place("Device:R", "R21", "10k", "Resistor_SMD:R_0402_1005Metric", 533.40, 127.00, ref_offset=(-3.81, -1.27), val_offset=(-3.81, 1.27))
     sb.add_wire(r21["1"][0], r21["1"][1], r21["1"][0], r21["1"][1] - 2.54)
     sb.add_global_label("BMP_SDO", r21["1"][0], r21["1"][1] - 2.54, angle=0)
@@ -736,23 +774,23 @@ def main() -> int:
     sb.add_power("GND", r21["2"][0], r21["2"][1] + 2.54)
 
     # =========================================================================
-    # SECTION 5: ESC, HD VTX, ADC, BEEPER & SOLDER PADS (Bottom Right)
+    # SECTION 5: ESC, HD VTX + SBUS INVERTER, ADC, BEEPER FLYBACK & PADS
     # =========================================================================
-    sb.add_box(403.86, 170.18, 574.04, 396.24, "5. ESC & HD VTX CONNECTORS, ADC SENSING, BEEPER & SOLDER PADS")
+    sb.add_box(403.86, 170.18, 574.04, 396.24, "5. ESC, HD VTX + SBUS INVERTER, ADC, BEEPER FLYBACK & PADS")
 
-    j1 = sb.place("Connector_Generic_MountingPin:Conn_01x08_MountingPin", "J1", "ESC_8P", "Connector_JST:JST_SH_SM08B-SRSS-TB_1x08-1MP_P1.00mm_Horizontal", 436.88, 203.20, ref_offset=(0, -13.97), val_offset=(0, 17.78))
+    j1 = sb.place("Connector_Generic_MountingPin:Conn_01x08_MountingPin", "J1", "ESC_8P", "Connector_JST:JST_SH_SM08B-SRSS-TB_1x08-1MP_P1.00mm_Horizontal", 436.88, 200.66, ref_offset=(0, -13.97), val_offset=(0, 17.78))
     sb.wire_net_on_pins(j1, {
         "1": "+BATT", "2": "GND", "3": "MOTOR1", "4": "MOTOR2",
         "5": "MOTOR3", "6": "MOTOR4", "7": "CURR_RAW", "8": "UART4_RX", "MP": "GND",
     }, wire_len=5.08)
 
-    j2 = sb.place("Connector_Generic_MountingPin:Conn_01x06_MountingPin", "J2", "HD_VTX_6P", "Connector_JST:JST_SH_SM06B-SRSS-TB_1x06-1MP_P1.00mm_Horizontal", 533.40, 203.20, ref_offset=(0, -11.43), val_offset=(0, 16.51))
+    j2 = sb.place("Connector_Generic_MountingPin:Conn_01x06_MountingPin", "J2", "HD_VTX_6P", "Connector_JST:JST_SH_SM06B-SRSS-TB_1x06-1MP_P1.00mm_Horizontal", 533.40, 200.66, ref_offset=(0, -11.43), val_offset=(0, 16.51))
     sb.wire_net_on_pins(j2, {
         "1": "VTX_PWR", "2": "GND", "3": "UART1_TX", "4": "UART1_RX",
-        "5": "GND", "6": "UART6_RX", "MP": "GND",
+        "5": "GND", "6": "VTX_SBUS", "MP": "GND",
     }, wire_len=5.08)
 
-    jp1 = sb.place("Jumper:SolderJumper_3_Bridged12", "JP1", "VTX_PWR_SEL", "Jumper:SolderJumper-3_P1.3mm_Bridged12_RoundedPad1.0x1.5mm", 528.32, 241.30, ref_offset=(0, -7.62), val_offset=(0, 8.89))
+    jp1 = sb.place("Jumper:SolderJumper_3_Bridged12", "JP1", "VTX_PWR_SEL", "Jumper:SolderJumper-3_P1.3mm_Bridged12_RoundedPad1.0x1.5mm", 528.32, 236.22, ref_offset=(0, -7.62), val_offset=(0, 8.89))
     sb.add_wire(jp1["1"][0], jp1["1"][1], jp1["1"][0] - 3.81, jp1["1"][1])
     sb.add_wire(jp1["1"][0] - 3.81, jp1["1"][1], jp1["1"][0] - 3.81, jp1["1"][1] - 2.54)
     sb.add_power("+BATT", jp1["1"][0] - 3.81, jp1["1"][1] - 2.54)
@@ -761,6 +799,28 @@ def main() -> int:
     sb.add_power("+5V", jp1["3"][0] + 3.81, jp1["3"][1] - 2.54)
     sb.add_wire(jp1["2"][0], jp1["2"][1], jp1["2"][0], jp1["2"][1] + 3.81)
     sb.add_global_label("VTX_PWR", jp1["2"][0], jp1["2"][1] + 3.81, angle=0)
+
+    # Discrete SBUS hardware inverter (Q2 2N7002 + R23 1k + R24 10k + R25 4.7k)
+    q2 = sb.place("Transistor_FET:2N7002", "Q2", "2N7002", "Package_TO_SOT_SMD:SOT-23", 482.60, 236.22, ref_offset=(-5.08, -3.81), val_offset=(-5.08, 3.81))
+    r23 = sb.place("Device:R", "R23", "1k", "Resistor_SMD:R_0402_1005Metric", 464.82, 236.22, rot=90, ref_offset=(0, -2.54), val_offset=(0, 2.54))
+    r24 = sb.place("Device:R", "R24", "10k", "Resistor_SMD:R_0402_1005Metric", 472.44, 243.84, ref_offset=(-3.81, -1.27), val_offset=(-3.81, 1.27))
+    r25 = sb.place("Device:R", "R25", "4.7k", "Resistor_SMD:R_0402_1005Metric", 495.30, 229.87, ref_offset=(3.81, -1.27), val_offset=(3.81, 1.27))
+    sb.add_wire(r23["1"][0], r23["1"][1], r23["1"][0] - 5.08, r23["1"][1])
+    sb.add_global_label("VTX_SBUS", r23["1"][0] - 5.08, r23["1"][1], angle=180)
+    sb.add_wire(r23["2"][0], r23["2"][1], q2["1"][0], q2["1"][1])
+    sb.add_wire(r24["1"][0], r24["1"][1], r24["1"][0], q2["1"][1])
+    sb.add_junction(r24["1"][0], q2["1"][1])
+    sb.add_wire(r24["2"][0], r24["2"][1], r24["2"][0], r24["2"][1] + 2.54)
+    sb.add_power("GND", r24["2"][0], r24["2"][1] + 2.54)
+    sb.add_wire(q2["2"][0], q2["2"][1], q2["2"][0], q2["2"][1] + 2.54)
+    sb.add_power("GND", q2["2"][0], q2["2"][1] + 2.54)
+    sb.add_wire(r25["1"][0], r25["1"][1], r25["1"][0], r25["1"][1] - 2.54)
+    sb.add_power("+3V3", r25["1"][0], r25["1"][1] - 2.54)
+    sb.add_wire(r25["2"][0], r25["2"][1], r25["2"][0], q2["3"][1])
+    sb.add_wire(q2["3"][0], q2["3"][1], r25["2"][0], q2["3"][1])
+    sb.add_junction(r25["2"][0], q2["3"][1])
+    sb.add_wire(r25["2"][0], q2["3"][1], r25["2"][0] + 5.08, q2["3"][1])
+    sb.add_global_label("UART6_RX", r25["2"][0] + 5.08, q2["3"][1], angle=0)
 
     r15 = sb.place("Device:R", "R15", "100k 1%", "Resistor_SMD:R_0402_1005Metric", 426.72, 266.70, ref_offset=(-3.81, -1.27), val_offset=(-3.81, 1.27))
     r16 = sb.place("Device:R", "R16", "10k 1%", "Resistor_SMD:R_0402_1005Metric", 426.72, 279.40, ref_offset=(-3.81, -1.27), val_offset=(-3.81, 1.27))
@@ -792,6 +852,7 @@ def main() -> int:
     sb.add_wire(c26["2"][0], c26["2"][1], c26["2"][0], c26["2"][1] + 2.54)
     sb.add_power("GND", c26["2"][0], c26["2"][1] + 2.54)
 
+    # Beeper N-FET (Q1) + flyback diode (D4 1N4148W)
     q1 = sb.place("Transistor_FET:2N7002", "Q1", "2N7002", "Package_TO_SOT_SMD:SOT-23", 533.40, 274.32, ref_offset=(-5.08, -3.81), val_offset=(-5.08, 3.81))
     r18 = sb.place("Device:R", "R18", "10k", "Resistor_SMD:R_0402_1005Metric", 521.97, 281.94, ref_offset=(-3.81, -1.27), val_offset=(-3.81, 1.27))
     sb.add_wire(q1["1"][0], q1["1"][1], r18["1"][0], q1["1"][1])
@@ -803,32 +864,40 @@ def main() -> int:
     sb.add_power("GND", r18["2"][0], r18["2"][1] + 2.54)
     sb.add_wire(q1["2"][0], q1["2"][1], q1["2"][0], q1["2"][1] + 2.54)
     sb.add_power("GND", q1["2"][0], q1["2"][1] + 2.54)
-    sb.add_wire(q1["3"][0], q1["3"][1], q1["3"][0] + 5.08, q1["3"][1])
-    sb.add_global_label("BZ_NEG", q1["3"][0] + 5.08, q1["3"][1], angle=0)
+    sb.add_wire(q1["3"][0], q1["3"][1], q1["3"][0] + 10.16, q1["3"][1])
+    sb.add_global_label("BZ_NEG", q1["3"][0] + 10.16, q1["3"][1], angle=0)
 
+    d4 = sb.place("Device:D", "D4", "1N4148W", "Diode_SMD:D_SOD-323", 543.56, 261.62, rot=270, ref_offset=(-3.81, 0), val_offset=(3.81, 0))
+    sb.add_wire(d4["1"][0], d4["1"][1], d4["1"][0], d4["1"][1] - 2.54)
+    sb.add_power("+5V", d4["1"][0], d4["1"][1] - 2.54)
+    sb.add_wire(d4["2"][0], d4["2"][1], d4["2"][0], q1["3"][1])
+    sb.add_junction(d4["2"][0], q1["3"][1])
+
+    # Large ENIG Solder Pads (no exposed 3V3 pad; added dedicated high-current VTX_PWR & VTX_GND pads)
     pad_defs = [
-        ("TP1", "RX_5V", "+5V", 419.10, 314.96, "TestPoint:TestPoint_Pad_1.0x1.0mm"),
-        ("TP2", "RX_GND", "GND", 419.10, 325.12, "TestPoint:TestPoint_Pad_1.0x1.0mm"),
-        ("TP3", "RX_TX2", "UART2_TX", 419.10, 335.28, "TestPoint:TestPoint_Pad_1.0x1.0mm"),
-        ("TP4", "RX_RX2", "UART2_RX", 419.10, 345.44, "TestPoint:TestPoint_Pad_1.0x1.0mm"),
+        ("TP1", "RX_5V", "VCC_5V_LOGIC", 419.10, 314.96, "TestPoint:TestPoint_Pad_1.5x1.5mm"),
+        ("TP2", "RX_GND", "GND", 419.10, 325.12, "TestPoint:TestPoint_Pad_1.5x1.5mm"),
+        ("TP3", "RX_TX2", "UART2_TX", 419.10, 335.28, "TestPoint:TestPoint_Pad_1.5x1.5mm"),
+        ("TP4", "RX_RX2", "UART2_RX", 419.10, 345.44, "TestPoint:TestPoint_Pad_1.5x1.5mm"),
 
-        ("TP5", "GPS_5V", "+5V", 459.74, 314.96, "TestPoint:TestPoint_Pad_1.0x1.0mm"),
-        ("TP6", "GPS_GND", "GND", 459.74, 325.12, "TestPoint:TestPoint_Pad_1.0x1.0mm"),
-        ("TP7", "GPS_TX3", "UART3_TX", 459.74, 335.28, "TestPoint:TestPoint_Pad_1.0x1.0mm"),
-        ("TP8", "GPS_RX3", "UART3_RX", 459.74, 345.44, "TestPoint:TestPoint_Pad_1.0x1.0mm"),
-        ("TP9", "I2C_SCL", "I2C1_SCL", 459.74, 355.60, "TestPoint:TestPoint_Pad_1.0x1.0mm"),
-        ("TP10", "I2C_SDA", "I2C1_SDA", 459.74, 365.76, "TestPoint:TestPoint_Pad_1.0x1.0mm"),
+        ("TP5", "GPS_5V", "VCC_5V_LOGIC", 459.74, 314.96, "TestPoint:TestPoint_Pad_1.5x1.5mm"),
+        ("TP6", "GPS_GND", "GND", 459.74, 325.12, "TestPoint:TestPoint_Pad_1.5x1.5mm"),
+        ("TP7", "GPS_TX3", "UART3_TX", 459.74, 335.28, "TestPoint:TestPoint_Pad_1.5x1.5mm"),
+        ("TP8", "GPS_RX3", "UART3_RX", 459.74, 345.44, "TestPoint:TestPoint_Pad_1.5x1.5mm"),
+        ("TP9", "I2C_SCL", "I2C1_SCL", 459.74, 355.60, "TestPoint:TestPoint_Pad_1.5x1.5mm"),
+        ("TP10", "I2C_SDA", "I2C1_SDA", 459.74, 365.76, "TestPoint:TestPoint_Pad_1.5x1.5mm"),
 
-        ("TP11", "BZ+", "+5V", 500.38, 314.96, "TestPoint:TestPoint_Pad_1.0x1.0mm"),
-        ("TP12", "BZ-", "BZ_NEG", 500.38, 325.12, "TestPoint:TestPoint_Pad_1.0x1.0mm"),
-        ("TP13", "LED_STRIP", "LED_STRIP", 500.38, 335.28, "TestPoint:TestPoint_Pad_1.0x1.0mm"),
-        ("TP14", "TX4", "UART4_TX", 500.38, 345.44, "TestPoint:TestPoint_Pad_1.0x1.0mm"),
-        ("TP15", "TX6", "UART6_TX", 500.38, 355.60, "TestPoint:TestPoint_Pad_1.0x1.0mm"),
+        ("TP11", "BZ+", "+5V", 500.38, 314.96, "TestPoint:TestPoint_Pad_1.5x1.5mm"),
+        ("TP12", "BZ-", "BZ_NEG", 500.38, 325.12, "TestPoint:TestPoint_Pad_1.5x1.5mm"),
+        ("TP13", "LED_STRIP", "LED_STRIP", 500.38, 335.28, "TestPoint:TestPoint_Pad_1.5x1.5mm"),
+        ("TP14", "TX4", "UART4_TX", 500.38, 345.44, "TestPoint:TestPoint_Pad_1.5x1.5mm"),
+        ("TP15", "TX6", "UART6_TX", 500.38, 355.60, "TestPoint:TestPoint_Pad_1.5x1.5mm"),
 
-        ("TP16", "SWD_3V3", "+3V3", 541.02, 314.96, "TestPoint:TestPoint_Pad_1.0x1.0mm"),
-        ("TP17", "SWD_GND", "GND", 541.02, 325.12, "TestPoint:TestPoint_Pad_1.0x1.0mm"),
-        ("TP18", "SWDIO", "SWDIO", 541.02, 335.28, "TestPoint:TestPoint_Pad_1.0x1.0mm"),
-        ("TP19", "SWCLK", "SWCLK", 541.02, 345.44, "TestPoint:TestPoint_Pad_1.0x1.0mm"),
+        ("TP17", "SWD_GND", "GND", 541.02, 314.96, "TestPoint:TestPoint_Pad_1.5x1.5mm"),
+        ("TP18", "SWDIO", "SWDIO", 541.02, 325.12, "TestPoint:TestPoint_Pad_1.5x1.5mm"),
+        ("TP19", "SWCLK", "SWCLK", 541.02, 335.28, "TestPoint:TestPoint_Pad_1.5x1.5mm"),
+        ("TP20", "VTX_PWR_PAD", "VTX_PWR", 541.02, 345.44, "TestPoint:TestPoint_Pad_2.0x2.0mm"),
+        ("TP21", "VTX_GND_PAD", "GND", 541.02, 355.60, "TestPoint:TestPoint_Pad_2.0x2.0mm"),
     ]
     for ref, val, net, px, py, fp in pad_defs:
         tp = sb.place("Connector:TestPoint", ref, val, fp, px, py, rot=0, ref_offset=(-5.08, -1.27), val_offset=(-5.08, 1.27))
@@ -844,14 +913,14 @@ def main() -> int:
     # =========================================================================
     # SECTION 6: MECHANICAL MOUNTING HOLES & DESIGN NOTES
     # =========================================================================
-    sb.add_box(20.32, 274.32, 396.24, 396.24, "6. MECHANICAL (20x20mm M3 MOUNTING HOLES) & DESIGN NOTES")
+    sb.add_box(20.32, 274.32, 396.24, 396.24, "6. MECHANICAL (30.5x30.5mm M3 GROMMET HOLES) & DESIGN NOTES")
     for idx, mx in enumerate([45.72, 76.20, 106.68, 137.16], start=1):
-        sb.place("Mechanical:MountingHole", f"H{idx}", "MountingHole_3.2mm_M3", "MountingHole:MountingHole_3.2mm_M3", mx, 304.80, in_bom=False)
+        sb.place("Mechanical:MountingHole", f"H{idx}", "MountingHole_4.0mm_M3_Grommet", "MountingHole:MountingHole_3.2mm_M3", mx, 304.80, in_bom=False)
 
-    sb.add_note(45.72, 330.20, "Target: Betaflight 4.5+ MINIF405_HD (STM32F405RGT6, 8MHz HSE)")
-    sb.add_note(45.72, 337.82, "Board: 30.5x30.5mm 4-Layer ENIG Matte-Black PCB (20x20mm M3, 3.2mm mounting holes)")
-    sb.add_note(45.72, 345.44, "Assembly: Compact Double-Sided SMT (67 mounted parts, ~$8-10/unit BOM + 4L PCB)")
-    sb.add_note(45.72, 353.06, "Power: 2S-6S VBAT -> TPS54302 5V/3A Buck + AP2112K 3.3V LDO; JP1 selects VTX +BATT/+5V")
+    sb.add_note(45.72, 330.20, "Target: Betaflight 4.5+ MINIF405_HD rev 1.1 (STM32F405RGT6, 8MHz HSE, PB6 MOTOR4, PA15 32kHz CLKIN)")
+    sb.add_note(45.72, 337.82, "Board: 38x38mm 4-Layer ENIG Matte-Black PCB (30.5x30.5mm M3, 4.0mm grommet holes, single-sided F.Cu SMT)")
+    sb.add_note(45.72, 345.44, "Stackup: Sig+Pwr (F.Cu) / Solid GND (In1.Cu) / Solid GND (In2.Cu) / Minimal Cross-Under & Pads (B.Cu)")
+    sb.add_note(45.72, 353.06, "Power: 2S-6S VBAT -> TPS54360DDA (60V/3.5A) + B360A + 8.2uH 5A + Dual AP2112K-3.3 LDOs + Dual B5819W USB Isolation")
 
     SCH_PATH.write_text(sb.build(), encoding="utf-8")
     print(f"Wrote {SCH_PATH}")
